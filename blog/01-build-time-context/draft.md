@@ -1,6 +1,6 @@
-# re:Invent 2026 COP407で学んだ、障害対応を速くするBuild-time context
+# re:Invent 2026のセッションで学んだ、AIエージェントで障害対応を速くするための開発の進め方
 
-re:Invent 2026 のコードトーク「COP407 Build-time context for faster agentic incident response」で学んだことをまとめます。障害対応に必要なコンテキストを、障害が起きてからではなく、作る段階で用意しておくという考え方です。CloudWatch Omni や Ops Agent（旧 DevOps Agent）、AWS Emulator との関係も整理します。
+re:Invent 2026 に参加し、AI エージェントを使った障害対応がテーマのセッションを聞いてきました。この記事では、そのセッションで学んだことをまとめます。セッションの主張は「障害の調査に必要な情報は、障害が起きてからではなく、機能を作る段階で用意しておこう」というものです。CloudWatch Omni、Ops Agent（旧 DevOps Agent）、AWS Emulator との関係も整理します。
 
 ## この記事の要約
 
