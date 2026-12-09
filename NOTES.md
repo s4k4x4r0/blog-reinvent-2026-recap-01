@@ -55,6 +55,14 @@
   - 役割の言葉は自然な日本語にする（「証拠」ではなく「実演」）。「違いはコンテキストだけの〜」のような長い連体修飾も避ける
 - 「ブループリント」には AWS の公開情報がないので、リンクは付けない（2026-12-09 確認）
 - AI-DLC の公式紹介記事：https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/ （AWS DevOps Blog「AI-Driven Development Life Cycle: Reimagining Software Engineering」）
+- サービスの正式名称（2026-12-09 確認）
+  - Amazon CloudWatch Omni（2026-09 GA。re:Invent 2026 で機能追加）
+  - AWS Ops Agent（2026-12-02 に AWS DevOps Agent から改名。CLI/API/IAM は devops-agent のまま）。Constellations は公式の詳細を確認できていない
+  - AWS Emulator（OSS、GitHub aws/aws-emulator、CC0）
+  - Amazon CloudWatch の unified data store（2025-12-02 発表。AWS の表記は小文字）
+  - AWS Context（re:Invent 2026 で GA。オントロジーはプレビュー）
+  - PACE は現在「AWS Prototyping and AI Customer Engineering」。FDE という AWS の公式プログラム名は確認できていない（セッションでの言い方）
+- セクションの小見出しが多いときは、親セクションの地の文に、小見出しと 1:1 対応したまとめの表を置く
 - 小見出しで段階やカテゴリに分けて話を進めるときは、親セクションの最後に前振りを置く
   - セクションの冒頭は「登壇者の答えは」のように前提を飛ばして入らない。そのセクションがセッションの中でどういう位置づけかが分かる一文から入る（例：「セッションは、〜という話から展開されていきました」）
   - 読者が知らない固有名詞や業界用語（Jeopardy、「ページ」など）は、日本語で説明するか言い換える
