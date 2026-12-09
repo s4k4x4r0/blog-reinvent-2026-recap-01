@@ -9,6 +9,6 @@ title: "re:Invent 2026 COP407 Build-time context"              # プロジェク
 #     wordpress_post_id: null             # 投稿後にセットされる
 articles:
   - id: 01-build-time-context
-    title: "re:Invent 2026のセッションで学んだ、AIエージェントで障害対応を速くするための開発の進め方"
+    title: "re:Invent 2026のAIで障害対応を速くするセッションで学んだ、開発時から運用を組み込む方法"
     phase: poc_completed
     wordpress_post_id: null
