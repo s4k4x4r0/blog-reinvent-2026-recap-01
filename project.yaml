@@ -1,5 +1,5 @@
 # プロジェクト全体の情報
-title: ""              # プロジェクトのタイトル（例: "Lambda Durable Function検証"）
+title: "re:Invent 2026 COP407 Build-time context"              # プロジェクトのタイトル（例: "Lambda Durable Function検証"）
 
 # 記事一覧（複数記事を管理できる）
 # articles:
@@ -7,4 +7,8 @@ title: ""              # プロジェクトのタイトル（例: "Lambda Durabl
 #     title: "Lambda Durable Functionを試してみた"
 #     phase: idea_completed               # idea_completed | poc_completed | draft_completed | posted
 #     wordpress_post_id: null             # 投稿後にセットされる
-articles: []
+articles:
+  - id: 01-build-time-context
+    title: "re:Invent 2026 COP407 で学んだ、障害対応を速くする Build-time context"
+    phase: poc_completed
+    wordpress_post_id: null
