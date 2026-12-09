@@ -1,0 +1,180 @@
+name: Template CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Validate shell scripts syntax
+        run: |
+          bash -n .agents/hooks/textlint-draft.sh
+          bash -n .agents/scripts/check-phase.sh
+          bash -n .devcontainer/post-create.sh
+
+      - name: Validate Python scripts syntax
+        run: |
+          python3 -m py_compile \
+            .agents/skills/eyecatch/scripts/make_eyecatch.py \
+            .agents/skills/screenshot/scripts/aws-signin-url.py \
+            .agents/skills/screenshot/scripts/check-agent-browser.py \
+            .agents/skills/screenshot/scripts/mask-image.py \
+            .agents/skills/yomiyasu/scripts/*.py
+
+      - name: Validate models.yaml and symlinks
+        run: |
+          python3 -m pip install --quiet pyyaml==6.0.2
+          python3 - <<'PY'
+          import pathlib, yaml
+          data = yaml.safe_load(pathlib.Path(".agents/models.yaml").read_text(encoding="utf-8"))
+          assert data.get("version") == 1, f"unexpected version: {data.get('version')}"
+          assert data.get("on_unavailable") in ("ask", "fallback_inherit", "error")
+          required_roles = {"main", "poc", "drafting", "polishing", "review"}
+          assert required_roles.issubset(set(data.get("roles", {}).keys()))
+          print("models.yaml schema OK")
+          PY
+          test -f .claude/skills/yomiyasu/SKILL.md
+          test -f .claude/skills/setup-models/SKILL.md
+          test -f .claude/skills/screenshot/SKILL.md
+          test -f .claude/skills/eyecatch/SKILL.md
+          test -f .claude/skills/aws-access/SKILL.md
+          test -f .claude/skills/aws-drawio/SKILL.md
+
+      - name: Smoke test make_eyecatch.py
+        run: |
+          python3 .agents/skills/eyecatch/scripts/make_eyecatch.py --list-options > /dev/null
+          python3 .agents/skills/eyecatch/scripts/make_eyecatch.py \
+            $'CI テスト用の\nアイキャッチタイトル' \
+            --category "Architecture" \
+            --icon abstract:checklist \
+            --layout editorial-abstract \
+            --dump-html /tmp/eyecatch_ci.html
+          python3 - <<'PY'
+          import pathlib
+          html = pathlib.Path("/tmp/eyecatch_ci.html").read_text(encoding="utf-8")
+          assert "data:image/png;base64," in html, "CloudBuilders logo not embedded"
+          assert "data:image/svg+xml;base64," in html, "abstract icon SVG not embedded"
+          assert "CI テスト用の<br>アイキャッチタイトル" in html, "title not rendered"
+          print("make_eyecatch.py smoke test OK")
+          PY
+
+      - name: Smoke test yomiyasu_lint.py with .yomiyasu-words
+        run: |
+          python3 .agents/skills/yomiyasu/scripts/yomiyasu_lint.py README.md --doc-type article --json > /tmp/yomiyasu_ci.json
+          python3 - <<'PY'
+          import json, pathlib
+          data = json.loads(pathlib.Path("/tmp/yomiyasu_ci.json").read_text(encoding="utf-8"))
+          words = data.get("context", {}).get("words")
+          assert words and words.get("path", "").endswith(".yomiyasu-words"), f"words not loaded: {words}"
+          print("yomiyasu_lint smoke test OK:", words["path"])
+          PY
+
+      - name: Validate relative Markdown links
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          root = pathlib.Path(".").resolve()
+          link_re = re.compile(r'\[[^\]]+\]\(([^)]+)\)')
+          broken = []
+          for md in sorted(root.rglob("*.md")):
+              rel = md.relative_to(root)
+              if any(p in rel.parts for p in (".git", "node_modules", ".tmp")):
+                  continue
+              # Skip vendored yomiyasu upstream docs if any external doc links exist
+              if rel.parts[:3] == (".agents", "skills", "yomiyasu"):
+                  continue
+              text = md.read_text(encoding="utf-8")
+              in_fence = False
+              for lineno, line in enumerate(text.splitlines(), 1):
+                  if re.match(r'^\s*(```|~~~)', line):
+                      in_fence = not in_fence
+                      continue
+                  if in_fence:
+                      continue
+                  for m in link_re.finditer(line):
+                      target = m.group(1).strip().split()[0]
+                      if target.startswith(("http://", "https://", "mailto:", "#", "/")):
+                          continue
+                      path_part = target.split("#", 1)[0]
+                      if not path_part or "<" in path_part or path_part.startswith("images/"):
+                          continue
+                      resolved = (md.parent / path_part).resolve()
+                      if not resolved.exists():
+                          broken.append(f"{rel}:{lineno} -> {target}")
+          if broken:
+              print("Broken relative links found:", file=sys.stderr)
+              for b in broken:
+                  print(f"  {b}", file=sys.stderr)
+              sys.exit(1)
+          print("Relative Markdown links OK")
+          PY
+
+      - name: Install .agents/tools and test check-phase.sh
+        run: |
+          corepack enable
+          ( cd .agents/tools && pnpm install --frozen-lockfile )
+          python3 - <<'PY'
+          import pathlib, shutil, subprocess, sys, tempfile
+
+          root = pathlib.Path(".").resolve()
+          with tempfile.TemporaryDirectory() as td:
+              work = pathlib.Path(td) / "repo"
+              shutil.copytree(root / ".agents", work / ".agents", symlinks=True)
+              shutil.copy2(root / ".textlintrc.json", work / ".textlintrc.json")
+              (work / "project.yaml").write_text(
+                  "title: test\narticles:\n  - id: ci-test\n    title: CIテスト\n    phase: poc_completed\n",
+                  encoding="utf-8",
+              )
+              img_dir = work / "blog" / "ci-test" / "images"
+              img_dir.mkdir(parents=True)
+              (img_dir / "sample.png").write_bytes(b"PNG")
+              draft = work / "blog" / "ci-test" / "draft.md"
+
+              # 1. Passing case
+              draft.write_text(
+                  "# テスト記事のタイトル\n\n本記事ではテスト手順を紹介します。\n\n"
+                  "## 概要\n\n![画面](images/sample.png)\n\n"
+                  "```bash\necho hello\n```\n",
+                  encoding="utf-8",
+              )
+              r = subprocess.run(
+                  [str(work / ".agents/scripts/check-phase.sh"), "ci-test", "draft_completed"],
+                  capture_output=True, text=True,
+              )
+              assert r.returncode == 0, f"expected pass, got {r.returncode}:\n{r.stdout}\n{r.stderr}"
+
+              # 2. Failing case: WordPress unsupported syntax + missing image
+              draft.write_text(
+                  "# タイトル\n\n# 本文H1\n\n- [ ] タスク\n\n[blogcard url=\"https://example.com\"]\n\n"
+                  "![欠損](images/missing.png)\n\n```typescript:app.ts\nconst x = 1;\n```\n",
+                  encoding="utf-8",
+              )
+              r2 = subprocess.run(
+                  [str(work / ".agents/scripts/check-phase.sh"), "ci-test", "draft_completed"],
+                  capture_output=True, text=True,
+              )
+              assert r2.returncode == 1, f"expected fail, got {r2.returncode}"
+              for expected in ("missing.png", "ファイル名指定", "本文内に H1", "タスクリスト", "[blogcard]"):
+                  assert expected in r2.stdout, f"missing expected diagnostic '{expected}':\n{r2.stdout}"
+              print("check-phase.sh E2E tests OK")
+          PY
