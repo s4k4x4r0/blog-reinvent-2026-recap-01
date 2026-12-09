@@ -78,9 +78,11 @@ AWS では、新しいサービスを作るときに**ブループリント**か
 
 ## 6. 提案：Build-time context
 
-セッションの提案は、**機能を作る段階で、運用のコンテキストも一緒に作っておく**こと、つまり Build-time context でした。
+セッションで提案されたのは、**機能を作る段階で、運用のコンテキストも一緒に作っておく**こと、つまり Build-time context でした。
 
-土台には AWS の AI-DLC（AI-Driven Development Lifecycle）という方法論があります。AI がプロダクトオーナー、デザイナー、ビルダー、QA と役割を変えながら成果物を作り、人間が承認して進めるやり方です。セッションで紹介されたプロセスは、これに運用の視点を足したものでした。
+土台には AWS の [AI-DLC（AI-Driven Development Life Cycle）](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/)という方法論があります。AI がプロダクトオーナー、デザイナー、ビルダー、QA と役割を変えながら成果物を作り、人間が承認して進めるやり方です。セッションで紹介されたプロセスは、これに運用の視点を足したものでした。
+
+プロセスは design（設計）、build（実装）、PR 前の検証の順に進みます。以降では、各段階で運用のために何をするかを見ていきます。
 
 ### 6-1. design：設計の段階で運用を計画する
 
