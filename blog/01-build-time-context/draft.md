@@ -1,6 +1,6 @@
 # re:Invent 2026 AIによる障害対応を議論するCode Talkで学んだ、開発時から運用を組み込む方法
 
-re:Invent 2026 に参加し、AI エージェントを使った障害対応を議論する Code Talk を聞いてきました。この記事では、そこで学んだことをまとめます。
+[クラウドビルダーズ Advent Calendar 2026](https://qiita.com/advent-calendar/2026/cloudbuilders) の 10 日目の記事です。re:Invent 2026 に参加し、AI エージェントを使った障害対応を議論する Code Talk を聞いてきました。この記事では、そこで学んだことをまとめます。
 
 セッションの主張は「障害の調査に必要な情報は、障害が起きてからではなく、機能を作る段階で用意しておこう」というものでした。そのためのアプローチとして、アラームや runbook を機能と同じ PR で作る手法や、AWS Ops Agent（旧 AWS DevOps Agent）で障害の調査を自動化する方法を学びました。
 
