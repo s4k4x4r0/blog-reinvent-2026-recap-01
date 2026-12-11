@@ -14,3 +14,5 @@ articles:
     wordpress_post_id: 8252
   - id: 02-session-report
     title: "re:Invent 2026 Code Talk 参加レポート（仮）"
+    phase: poc_completed
+    wordpress_post_id: null
