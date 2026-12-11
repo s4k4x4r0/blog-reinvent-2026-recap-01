@@ -85,7 +85,7 @@ https://aws.amazon.com/events/reinvent/sessions/how-youll-learn/
 
 ### 5-3. エンジニア役と顧客役の掛け合いでデモが進む
 
-デモは、登壇者の 1 人がエンジニア役、もう 1 人が顧客役になり、2 人の掛け合いで進みました。顧客役は、エンジニア役がツールを紹介するたびに「でも、まだ問題がある」と突っ込みます。それに答える形で、エンジニア役が次のツールの画面を見せていきました。
+デモは、登壇者の 1 人がエンジニア役、もう 1 人が顧客役になり、2 人の掛け合いで進みました。顧客役は、エンジニア役がツールを紹介するたびに「いや、まだ納得できないな（I still see a problem with this）」と突っ込みます。それに答える形で、エンジニア役が次のツールの画面を見せていきました。
 
 ![Amazon CloudWatch Omni のアラート画面。AWS Ops Agent が自動で始めた調査の結果も表示されている](images/omni-alert-with-ops-agent-investigation.jpg)
 
