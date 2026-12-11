@@ -13,6 +13,6 @@ articles:
     phase: posted
     wordpress_post_id: 8252
   - id: 02-session-report
-    title: "re:Invent 2026 Code Talk 参加レポート（仮）"
-    phase: poc_completed
+    title: "re:Invent 2026 英語が聞き取れなくても楽しめた、AIエージェントで障害対応するCode Talk参加レポート"
+    phase: draft_completed
     wordpress_post_id: null
