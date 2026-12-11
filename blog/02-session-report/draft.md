@@ -115,7 +115,9 @@ https://aws.amazon.com/events/reinvent/sessions/how-youll-learn/
 
 ### 5-5. 名前が変わったばかりのスライドと、締めの言葉
 
-まとめのスライドでは、AWS Ops Agent の紹介に「AWS DevOps Agent」と書かれたスライドが使われていました。セッションの前日に名前が変わったばかりで、登壇者は「名前の変更が速すぎて、スライドを直す時間がなかった」と話していました。
+「AWS はすぐ名前を変える」という自虐ネタも、セッションを通して何度も出てきました。AWS DevOps Agent は、セッションの前日に AWS Ops Agent へ名前が変わったばかりです。デモの途中でエンジニア役が「DevOps Agent」と言いかけると、顧客役が「違いますよ、また誰かが名前を変えたんです。私たちは名前を変えるのが大好きなので」と割り込んでいました。
+
+まとめのスライドも「AWS DevOps Agent」のままで、「名前の変更が速すぎて、スライドを直す時間がなかった」と笑いを取っていました。
 
 ![「AWS DevOps Agent」と書かれたままのスライド](images/devops-agent-slide-old-name.jpg)
 
