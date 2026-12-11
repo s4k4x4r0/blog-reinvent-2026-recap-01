@@ -85,6 +85,17 @@
 - 差別化ポイント：第1回は学んだことを論理の順で書いた。第2回はその場で何が起きたかを時系列で、参加者の目線から書く。英語が聞き取れない日本人参加者の正直な体験談。写真がないデモの場面は文字起こしから書き起こす
 - 検証で確認すべきこと：なし（サービスを触る検証はしない）
 
+- 構成の軸（2026-12-11 企画レビューで決定）：「Code Talk 参加体験記」の 1 本にする。入るまで → 会場 → 進み方（4〜5 場面）→ 見どころ → 英語と準備。デモの時系列は場面の要約にとどめ、セッションの主張は第1回へのリンクで済ませる
+- 企画レビューの反映（2026-12-11）
+  - 文章（時系列と体験談）が主役。第1回で使った写真は、キャプションを「このときスクリーンにはこれが映っていた」という場面の説明にして使い回す
+  - イメージ図やコンソールのスクリーンショットは、下書きのあとで足りなければ判断する
+  - 録音して Claude に解説させたことは、筆者の事実として書くだけにし、準備として勧める書き方はしない
+  - 掛け合いは、ロールプレイの形式と聞き取れた例にとどめ、細かくは分からなかったと正直に書く
+  - ディレクトリ構成は、第1回では書かなかった筆者の感想（構成から何が見えたか）として書く。「今回の Code Talk では」と 1 回分の体験だと分かる書き方にする
+  - 参加したい読者向けに短く入れる：ほかのセッション形式との違い、レベル 400 の意味、walk-up の実情、PC は不要、Q&A の枠はなかった、クイズはスマホで参加、Code Talk は後から動画で見られない
+  - 英語は「その場ではほぼ分からず、後から復習して分かった」という流れのまま書く。スライドや画面は英語が分からなくても追えた点も書く
+  - 締めの言葉は引用して紹介し、解釈は「私はこう受け取った」と 1 文で書く
+
 #### ヒアリングの記録
 
 - クラウドビルダーズ Advent Calendar 2026 の 11 日目。冒頭に第1回と同じ形で書く
@@ -149,6 +160,17 @@
   - IMG_8214：compounding context のフライホイール
   - IMG_8215：最後のスライド
 
+### 調査：re:Invent の公式情報（2026-12-11 確認）
+
+- 録音・撮影のルール：AWS Event Terms（https://aws.amazon.com/events/terms/）と AWS Code of Conduct（https://aws.amazon.com/codeofconduct/）には、参加者がセッションを録音・撮影してよいかどうかの記述はない。参加者向けの撮影ルールは、他の参加者のバッジを撮影しないこと（Code of Conduct 9 項）だけ。Event Terms の録音の条項は、AWS が参加者を撮影・録音する権利について
+- オンデマンド配信：know before you go と FAQ によると、後から見られるのはキーノートとブレイクアウトセッションのみ（"Recordings of keynotes and breakout sessions are available on demand after the event"）。Code Talk は対象として書かれていない
+- セッション形式（https://aws.amazon.com/events/reinvent/sessions/how-youll-learn/）
+  - Watch and learn（講義形式）：Breakout sessions、Lightning talks
+  - Work alongside experts（質問や議論ができる形式）：Chalk talks、Code talks、Builders' sessions。説明は "Interactive formats where you ask questions, discuss architecture, and code alongside AWS engineers and practitioners."
+  - Build it yourself（ハンズオン）：Workshops、Labs、Gamified learning
+  - FAQ の説明：Code talks は "code talks with live demos"、Chalk talks は "chalk talks where architects diagram solutions in real time"
+  - レベル 400："Advanced implementation: Expert"。"Choose based on your experience with the topic, not your job title."
+
 ## 技術スタック
 
 ### 02-session-report（2026-12-11 決定）
@@ -162,7 +184,7 @@
 
 ### 第2回向けのネタ
 
-- 締めの言葉「経験に圧縮アルゴリズムはない」（Arun）。第1回では書かない（2026-12-09 決定）
+- 締めの言葉「経験に圧縮アルゴリズムはない」（顧客役の登壇者）。第1回では書かない（2026-12-09 決定）
 
 ### 01-build-time-context
 
