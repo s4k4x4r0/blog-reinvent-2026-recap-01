@@ -1,0 +1,73 @@
+{
+  "taskId": "d37fec8f-ae52-4444-9834-fc3581e536b1",
+  "title": "アラーム ec-shop-stale-pending-orders が ALARM になりました",
+  "status": "COMPLETED",
+  "createdAt": "2026-12-16T18:48:28.528000+00:00",
+  "updatedAt": "2026-12-16T18:57:37.891000+00:00",
+  "taskDurationSec": 549,
+  "executions": [
+    {
+      "id": "exe-ops1-f1768f2d-f8c9-41aa-88cb-3225776eca92",
+      "subTask": "oncall",
+      "status": "STOPPED",
+      "durationSec": 549
+    }
+  ],
+  "toolCalls": 33,
+  "tools": [
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "datetime",
+    "datetime",
+    "cloudwatch.describe_alarm_history",
+    "observabilityadmin.list_dataset_integrations",
+    "cloudwatch.get_metric_data",
+    "cloudwatch.get_metric_data",
+    "lambda.get_function_configuration",
+    "lambda.get_function_configuration",
+    "lookup_cloudtrail_events",
+    "query_cloudwatch_logs",
+    "query_cloudwatch_logs",
+    "lookup_cloudtrail_events",
+    "lookup_cloudtrail_events",
+    "lookup_cloudtrail_events",
+    "lookup_cloudtrail_events",
+    "lookup_cloudtrail_events",
+    "lookup_cloudtrail_events",
+    "lambda.get_function_configuration",
+    "dynamodb.scan",
+    "query_cloudwatch_logs",
+    "lookup_cloudtrail_events",
+    "query_cloudwatch_logs",
+    "lambda.get_function_event_invoke_config",
+    "fs_read",
+    "subagent"
+  ],
+  "maxContextUtilizationPct": 10.5,
+  "skillsRead": [
+    "{\"file_path\": \"/aidevops/skills/system/exploring-metrics/SKILL.md\"}",
+    "{\"file_path\": \"/aidevops/skills/system/investigating-infrastructure-changes/SKILL.md\"}",
+    "{\"file_path\": \"/aidevops/skills/system/searching-logs/SKILL.md\"}",
+    "{\"file_path\": \"/aidevops/skills/user/checkout-payment-stall/SKILL.md\"}"
+  ],
+  "recordTypes": {
+    "finding": 7,
+    "investigation_gap": 5,
+    "investigation_summary": 1,
+    "investigation_summary_md": 1,
+    "message": 47,
+    "mitigation_summary": 1,
+    "mitigation_summary_md": 1,
+    "observation": 12,
+    "symptom": 1,
+    "ui_investigation_summary": 24,
+    "utilization": 40
+  },
+  "result": []
+}
