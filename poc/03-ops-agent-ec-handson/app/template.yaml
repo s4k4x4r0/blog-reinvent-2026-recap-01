@@ -1,0 +1,213 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: ec-shop - EC サイトのデモ（AWS Ops Agent の検証用）
+
+Parameters:
+  SigningSecret:
+    Type: String
+    NoEcho: true
+    Default: whsec_demo_dummy_0123456789abcdef
+    Description: ExamplePay（モック）の署名用の鍵。デモ用のダミー値
+  AgentSpaceIds:
+    Type: String
+    Description: 調査を起動する Agent Space の ID（カンマ区切り）
+  TriggerEnabled:
+    Type: String
+    Default: "false"
+    AllowedValues: ["true", "false"]
+  ScheduleState:
+    Type: String
+    Default: ENABLED
+    AllowedValues: [ENABLED, DISABLED]
+
+Globals:
+  Function:
+    Runtime: python3.13
+    Architectures: [arm64]
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        ORDERS_TABLE: !Ref OrdersTable
+
+Resources:
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: ec-shop-orders
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: orderId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: orderId
+          KeyType: HASH
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 20
+        ThrottlingRateLimit: 10
+
+  WebFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ec-shop-web
+      CodeUri: src/
+      Handler: web.handler
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref OrdersTable}
+      Events:
+        Root: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /, Method: GET}}
+        Checkout: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /checkout, Method: POST}}
+        Orders: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /orders, Method: GET}}
+        Complete: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: "/orders/{orderId}/complete", Method: GET}}
+        ApiOrders: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /api/orders, Method: POST}}
+
+  ProviderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ec-shop-payment-provider
+      CodeUri: src/
+      Handler: provider.handler
+      Environment:
+        Variables:
+          NOTIFIER_FUNCTION: !Ref NotifierFunction
+      Policies:
+        - LambdaInvokePolicy: {FunctionName: !Ref NotifierFunction}
+      Events:
+        PayPage: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /provider/pay, Method: GET}}
+        Pay: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /provider/pay, Method: POST}}
+        Charge: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /provider/api/charge, Method: POST}}
+
+  NotifierFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ec-shop-payment-notifier
+      CodeUri: src/
+      Handler: notifier.handler
+      Environment:
+        Variables:
+          PROVIDER_SIGNING_SECRET: !Ref SigningSecret
+      EventInvokeConfig:
+        MaximumRetryAttempts: 2
+        MaximumEventAgeInSeconds: 3600
+
+  WebhookFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ec-shop-payment-webhook
+      CodeUri: src/
+      Handler: webhook.handler
+      Environment:
+        Variables:
+          WEBHOOK_SIGNING_SECRET: !Ref SigningSecret
+      Policies:
+        - DynamoDBCrudPolicy: {TableName: !Ref OrdersTable}
+      Events:
+        Webhook: {Type: HttpApi, Properties: {ApiId: !Ref HttpApi, Path: /webhooks/payment, Method: POST}}
+
+  GeneratorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ec-shop-order-generator
+      CodeUri: src/
+      Handler: jobs.generate_order
+      Environment:
+        Variables:
+          API_BASE: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties:
+            Name: ec-shop-order-generator
+            ScheduleExpression: rate(1 minute)
+            State: !Ref ScheduleState
+
+  PendingCheckerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ec-shop-pending-checker
+      CodeUri: src/
+      Handler: jobs.check_pending
+      Environment:
+        Variables:
+          STALE_SECONDS: "180"
+      Policies:
+        - DynamoDBReadPolicy: {TableName: !Ref OrdersTable}
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties:
+            Name: ec-shop-pending-checker
+            ScheduleExpression: rate(1 minute)
+            State: !Ref ScheduleState
+
+  # 業務の監視（ビルド時に作り込む監視）
+  StalePendingOrdersAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ec-shop-stale-pending-orders
+      AlarmDescription: "決済待ち（PENDING_PAYMENT）のまま 3 分以上たった注文が 3 件以上あります。お客様が支払ったのに注文が確定していない可能性があります。Runbook: Ops Agent skill checkout-payment-stall"
+      Namespace: EcShop
+      MetricName: StalePendingOrders
+      Statistic: Maximum
+      Period: 60
+      EvaluationPeriods: 3
+      DatapointsToAlarm: 2
+      Threshold: 3
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  # 汎用の監視（ブループリント相当）
+  Api5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: ec-shop-api-5xx
+      AlarmDescription: ec-shop の API で 5xx エラーが発生しています。
+      Namespace: AWS/ApiGateway
+      MetricName: 5xx
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+        - Name: Stage
+          Value: $default
+      Statistic: Sum
+      Period: 300
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  # アラーム → EventBridge → Lambda → AWS Ops Agent
+  InvestigationTriggerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: ec-shop-investigation-trigger
+      CodeUri: trigger/
+      Handler: trigger.handler
+      Environment:
+        Variables:
+          AGENT_SPACE_IDS: !Ref AgentSpaceIds
+          ENABLED: !Ref TriggerEnabled
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: aidevops:CreateBacklogTask
+              Resource: !Sub arn:aws:aidevops:${AWS::Region}:${AWS::AccountId}:agentspace/*
+      Events:
+        AlarmState:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.cloudwatch]
+              detail-type: [CloudWatch Alarm State Change]
+              detail:
+                alarmName: [ec-shop-stale-pending-orders]
+                state:
+                  value: [ALARM]
+
+Outputs:
+  ShopUrl:
+    Value: !Sub https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com/

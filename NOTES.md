@@ -283,7 +283,34 @@
 - 画像処理：HEIC の変換は venv の pillow-heif（Debian bookworm の libheif では変換に失敗するため）。切り抜き・縮小・モザイクは Pillow
 - 必要に応じて screenshot スキル（agent-browser）でマネジメントコンソールを撮影する
 
-## ブログポイント
+## 検証結果
+
+### 03-ops-agent-ec-handson
+
+#### 検証項目 1：前提の確認（2026-12-16 17:30〜 UTC）
+
+- Agent Space 2 つ（`ec-shop-with-skill`、`ec-shop-no-skill`）を 1 つの CloudFormation スタック（`ec-shop-ops-agent`）で作成できた。同じアカウントを両方に `monitor` で関連付けられた（ドキュメントで未確認だった点が解消）
+  - ロール名の衝突は、エージェント用ロールと Operator App 用ロールを 2 つのスペースで共有することで回避した
+  - -> ブログ: 同じアカウントを複数の Agent Space に関連付けられる。用途別（チーム別）にスペースを分ける使い方ができる
+- skill は `ops/skills/checkout-payment-stall/SKILL.md` を正本にし、`scripts/build_agent_spaces.py` で CloudFormation テンプレートに埋め込んで `AWS::DevOpsAgent::Asset` として登録。with-skill のスペースにだけ登録した
+  - 作成直後のスペースには、サンプルの skill `sample-skip-scheduled-maintenance`（INACTIVE、INCIDENT_TRIAGE 用）が両方に自動で入っていた
+- Agent Space の Locale を `ja` にすると、調査結果は日本語で返る（エージェントの思考は英語）
+- 手動の動作確認（アプリをデプロイする前、with-skill 側で 1 回）：`create-backlog-task` で起動でき、約 69 秒で完了。最初のツール呼び出しで skill（`/aidevops/skills/user/checkout-payment-stall/SKILL.md`）を読み、skill に書いたリソース名（Lambda、DynamoDB、メトリクス、アラーム、Scheduler）を順に確認して「アプリがまだデプロイされていない」と正しく結論した
+  - -> ブログ: skill に書いたリソース名をそのまま手がかりに調べる。skill は「手順」だけでなく「構成の地図」としても効いている
+- 調査の記録（`list-journal-records`）で取れるもの：recordType は message（エージェントの思考、ツール呼び出しと結果）、utilization（コンテキストウィンドウの使用率 %、skill ごとの使用率）、observation、investigation_gap、investigation_result、mitigation_summary、ui_investigation_summary
+  - ツール呼び出しは `use_aws`（service_name と operation_name を持つ）、`fs_read`（skill の読み込み）など
+  - -> ブログ: コンテキストの使用率が記録に残るので、セッションの比較指標（時間、ツール呼び出し、コンテキスト）に近い形で比べられる
+- 集計スクリプト：`scripts/analyze_task.py`（調査時間、ツール呼び出し回数と内容、コンテキスト使用率の最大値、読んだ skill、結論）。アカウント ID は伏せて `results/` に保存
+- Ops Agent には「Learned Skills」（エージェントが自分で skill を作る仕組み）がある。skill なしの側にも学習で skill が生まれる可能性がある
+
+#### 検証項目 2・3：アプリと監視の構築（2026-12-16 17:40 UTC）
+
+- SAM スタック `ec-shop` をデプロイ。正常系（注文 → 決済モック → 署名付き通知 → 確定）が動くことを確認
+- 構成の変更：決済モックが通知先の URL を設定値として持つと循環参照になるため、支払いを受けた API のドメインから通知先を組み立てる形にした
+- 業務アラーム `ec-shop-stale-pending-orders`（3 分以上決済待ちが 3 件以上、2/3 データポイント）、汎用アラーム `ec-shop-api-5xx` を作成
+- 自動起動：アラーム → EventBridge ルール → Lambda `ec-shop-investigation-trigger` → 両方のスペースに `CreateBacklogTask`。既定は無効（ENABLED=false）。Lambda の boto3 は devops-agent に未対応の可能性があるため、boto3>=1.45 を同梱
+- AWS Budgets：アラートの通知先にメールが必要なため作成を見送った。代わりに、自動起動のスイッチを試行のときだけオンにし、調査時間を集計して費用を把握する
+
 
 ### 第2回向けのネタ
 

@@ -1,0 +1,49 @@
+{
+  "taskId": "e833914b-0102-4747-8cf8-b31bbbfc92c1",
+  "title": "[動作確認] ec-shop の決済待ち滞留の確認",
+  "status": "COMPLETED",
+  "createdAt": "2026-12-16T17:34:31.118000+00:00",
+  "updatedAt": "2026-12-16T17:35:39.625000+00:00",
+  "taskDurationSec": 69,
+  "executions": [
+    {
+      "id": "exe-ops1-6a13bc7c-f358-48b9-bec6-2ac7e5798bff",
+      "subTask": "oncall",
+      "status": "STOPPED",
+      "durationSec": 69
+    }
+  ],
+  "toolCalls": 9,
+  "tools": [
+    "fs_read",
+    "datetime",
+    "lambda.list_functions",
+    "cloudwatch.describe_alarms",
+    "dynamodb.list_tables",
+    "cloudwatch.list_metrics",
+    "cloudformation.list_stacks",
+    "scheduler.list_schedules",
+    "cloudformation.list_stack_resources"
+  ],
+  "maxContextUtilizationPct": 3.5,
+  "skillsRead": [
+    "checkout-payment-stall (SKILL.md の内容が返った)",
+    "{\"file_path\": \"/aidevops/skills/user/checkout-payment-stall/SKILL.md\"}"
+  ],
+  "recordTypes": {
+    "investigation_gap": 1,
+    "investigation_result": 1,
+    "message": 10,
+    "mitigation_summary": 1,
+    "mitigation_summary_md": 1,
+    "observation": 3,
+    "ui_investigation_summary": 5,
+    "utilization": 9
+  },
+  "result": [
+    {
+      "type": "investigation_result",
+      "text": "ec-shop のアプリケーションは、アカウント <ACCOUNT_ID>（ap-northeast-1）にまだデプロイされていませんでした。そのため、決済待ちが溜まっているかどうか、溜まっているならなぜかは確認できません。ご想定のとおりでした。\n\n*確認したこと（すべて結果は空か、関係するリソースなし）*\n• *Lambda:* `ec-shop` を含む名前の関数は 0 件でした。アカウント内の関数は 3 件で、`ec-shop-web`、`ec-shop-payment-webhook`、`ec-shop-payment-notifier`、`ec-shop-pending-checker` などはありません。\n• *DynamoDB:* テーブルが 1 つもなく、`ec-shop-orders` もありません。\n• *CloudWatch:* 名前空間 `EcShop` のメトリクス（`StalePendingOrders`、`OrdersCreated`、`OrdersConfirmed`、`WebhookRejected`）はまだ一度も送られていません。`ec-shop` で始まるアラームもなく、`ec-shop-stale-pending-orders` もありません。\n• *EventBridge Scheduler:* `ec-shop` で始まるスケジュールはなく、`ec-shop-order-generator` もありません。\n• *CloudFormation:* `ec-shop` の名前が付くスタックは `ec-shop-ops-agent` だけです。2026-12-16 17:33 UTC（調査開始のおよそ 1 分前）に作成され、状態は CREATE_COMPLETE です。中身は DevOps Agent 用の IAM ロール 2 つ、Agent Space 2 つ、Association 2 つ、Skill Asset 1 つで、アプリ本体は含まれていません。作成も失敗もされていないので、デプロイが途中で止まった跡でもありません。\n\n*調べられなかったこと*\n• 調べる対象がないので、原因、影響の始まり、影響を受けた注文の数は分かりません。問い合わせの内容が、このアカウントとリージョンの本番の状態と合っているかも確認できません。\n• お手数ですが、アプリケーション側のスタックをデプロイしてから、もう一度調べてください。別のアカウントやリージョンで動いている場合は、そこをこの Agent Space に紐づける必要があります。\n\n```\n{\"mitigation_summary\": {\"action\": \"No mitigation action can be identified.\", \"reasoning\": \"No cause found: account <ACCOUNT_ID> (ap-northeast-1) has none of the ec-shop resources this investigation needs. There are no ec-shop Lambda functions, no DynamoDB table ec-shop-orders, no EcShop metrics, no CloudWatch alarm ec-shop-stale-pending-orders and no EventBridge Scheduler schedule ec-shop-order-generator. The only related CloudFormation stack, ec-shop-ops-agent (CREATE_COMPLETE at 2026-12-16T17:33Z), holds only DevOps Agent IAM roles, agent spaces, associations and a skill asset. The application owner should deploy the ec-shop application stack, or point us to the account and region where it runs, and then re-run the investigation.\"}}\n```"
+    }
+  ]
+}
