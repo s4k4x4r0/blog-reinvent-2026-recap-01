@@ -6,6 +6,7 @@
 アカウント ID は <ACCOUNT_ID> に置き換えて保存する（記事に載せるため）。
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -18,7 +19,12 @@ def aws(*args):
 
 
 def mask(text: str) -> str:
-    return re.sub(r"\b\d{12}\b", "<ACCOUNT_ID>", text)
+    text = re.sub(r"\b\d{12}\b", "<ACCOUNT_ID>", text)
+    text = re.sub(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}", "<EMAIL>", text)
+    # 環境変数 MASK_EXTRA（カンマ区切り）に書いた値（API の ID、Agent Space の ID など）も伏せる
+    for i, v in enumerate(x for x in os.environ.get("MASK_EXTRA", "").split(",") if x):
+        text = text.replace(v, f"<ID_{i}>")
+    return text
 
 
 def ts(s):
