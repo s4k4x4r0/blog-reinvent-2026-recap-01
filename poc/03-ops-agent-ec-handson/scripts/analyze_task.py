@@ -27,6 +27,22 @@ def mask(text: str) -> str:
     return text
 
 
+def mask_obj(o):
+    """JSON の値（文字列）ごとにマスクする。エスケープ文字を壊さないため。"""
+    if isinstance(o, str):
+        if o[:1] in "{[":
+            try:
+                return json.dumps(mask_obj(json.loads(o)), ensure_ascii=False)
+            except ValueError:
+                pass
+        return mask(o)
+    if isinstance(o, list):
+        return [mask_obj(x) for x in o]
+    if isinstance(o, dict):
+        return {k: mask_obj(v) for k, v in o.items()}
+    return o
+
+
 def ts(s):
     return datetime.fromisoformat(s)
 
@@ -86,11 +102,11 @@ def main():
         "recordTypes": {t: sum(1 for r in records if r["recordType"] == t) for t in sorted({r["recordType"] for r in records})},
         "result": result,
     }
-    text = mask(json.dumps(summary, ensure_ascii=False, indent=2))
+    text = json.dumps(mask_obj(summary), ensure_ascii=False, indent=2)
     print(text)
     if len(sys.argv) > 3:
         open(sys.argv[3], "w").write(text)
-        open(sys.argv[3].replace(".json", ".records.json"), "w").write(mask(json.dumps(records, ensure_ascii=False, indent=1)))
+        open(sys.argv[3].replace(".json", ".records.json"), "w").write(json.dumps(mask_obj(records), ensure_ascii=False, indent=1))
 
 
 if __name__ == "__main__":
