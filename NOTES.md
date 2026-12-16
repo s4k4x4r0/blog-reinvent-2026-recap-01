@@ -187,6 +187,22 @@
   - FAQ の説明：Code talks は "code talks with live demos"、Chalk talks は "chalk talks where architects diagram solutions in real time"
   - レベル 400："Advanced implementation: Expert"。"Choose based on your experience with the topic, not your job title."
 
+### 調査：AWS Ops Agent の実現性（2026-12-16、サブエージェントによる公式ドキュメント調査）
+
+- 提供：2026-03-31 GA。東京を含む商用 15 リージョン。申請不要。API/CLI（`aws devops-agent`）/IAM（`aidevops:`）は旧名のまま
+  - https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-supported-regions.md
+- 料金：調査は $0.0083/agent 秒（約 $0.5/分）。公式例「8 分の調査 10 回で $39.84」。新規は 2 か月の無料トライアル（月 20 時間）。有料サポートの月次クレジットあり（Enterprise 75% など）。Fast agent の時間も課金
+  - https://aws.amazon.com/ops-agent/pricing/
+- 作成：コンソール、CLI、CloudFormation（`AWS::DevOpsAgent::AgentSpace` / `Association` / `Asset` / `Trigger`）。公式テンプレートはロール名が固定で、2 回デプロイすると衝突する
+- skill：asset の種別 `skill`。SKILL.md 単体か zip。metadata は name / description / agent_types。CLI `create-asset` か CloudFormation でインライン可。ACTIVE/INACTIVE で切り替え可
+  - https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-managing-assets.html
+- 調査の起動：Webhook、Web アプリから手動、API `CreateBacklogTask`（taskType INVESTIGATION）。CloudWatch アラームから直接起動する公式手段は見当たらない（EventBridge → Lambda → API の橋渡しが紹介されている）
+- 結果の取得：`ListExecutions`（開始・終了時刻）、`ListJournalRecords`（推論ステップ、アクション）。Web アプリの Timeline にツール呼び出し回数と所要時間。recordType の一覧は未確認
+- 制約：1 回最大 90 分、5 分無活動でタイムアウト、同時実行は 1 スペース 3 件
+- 公平性のリスク：(1) skill なしのスペースにもメモリ（トポロジー、過去の調査からの学習）が自動で溜まる。フィードバックもメモリになる (2) triage で 20 分以内の既存調査に自動で紐付くことがある (3) Fast agent は既定で有効。両スペースでそろえる
+- 未確認：同じアカウントを 2 つのスペースに monitor で関連付けられるか（可能と推測。最初に実機で確認）
+- Omni：二次情報のみ。東京リージョンは未提供という 2026-10 時点の記事あり。今回の比較には必須ではない
+
 ## 技術スタック
 
 ### 02-session-report（2026-12-11 決定）
