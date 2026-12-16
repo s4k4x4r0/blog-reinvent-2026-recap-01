@@ -18,3 +18,5 @@ articles:
     wordpress_post_id: 8270
   - id: 03-ops-agent-ec-handson
     title: "AWS Ops Agent に EC サイトの障害を調査させてみた（仮）"
+    phase: idea_completed
+    wordpress_post_id: null
