@@ -304,6 +304,11 @@
 - Ops Agent には「Learned Skills」（エージェントが自分で skill を作る仕組み）がある。skill なしの側にも学習で skill が生まれる可能性がある
 - Agent Space を作った約 4 分後（17:38 UTC）、両方のスペースで「Create Agent Space Understanding Skills」というタスクが自動で始まった（私は起動していない）。環境を理解するための skill を Ops Agent が自分で作る処理とみられる。両方のスペースで終わるのを待ってから試行に入る
   - -> ブログ: skill を渡さなくても、Ops Agent は環境を調べて自分で skill を作り始める。「skill なし」は「知識ゼロ」ではない
+  - 結果（17:43 UTC 完了、各約 5 分）：両方に memory_store `understanding-agent-space` と memory が作られた（skill ではなく memory）
+    - with-skill：部品ごとの memory 9 件（payment-provider-simulator、payment-webhook-receiver、order-store、order-monitoring、investigation-trigger など）
+    - no-skill：大まかな memory 3 件（ec-shop、account-governance-baseline、ops-agent-setup）
+    - タスクの開始時刻は両方 17:38 で、アプリのデプロイ（17:38〜17:40）とほぼ同時。no-skill 側が粗いのは、skill の有無かタイミングの差か、切り分けられない（推測）
+  - -> ブログ: 渡した skill は、Ops Agent が自分で作る環境の理解（memory）の細かさにも影響しているように見える
 
 #### 検証項目 2・3：アプリと監視の構築（2026-12-16 17:40 UTC）
 
