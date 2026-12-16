@@ -1,0 +1,66 @@
+{
+  "taskId": "7117e589-6700-4608-981b-bada103c4851",
+  "title": "アラーム ec-shop-stale-pending-orders が ALARM になりました",
+  "status": "COMPLETED",
+  "createdAt": "2026-12-16T17:52:28.760000+00:00",
+  "updatedAt": "2026-12-16T18:03:57.872000+00:00",
+  "taskDurationSec": 689,
+  "executions": [
+    {
+      "id": "exe-ops1-c62ebef4-1f14-4672-b431-badfc9700a5a",
+      "subTask": "oncall",
+      "status": "STOPPED",
+      "durationSec": 689
+    }
+  ],
+  "toolCalls": 24,
+  "tools": [
+    "fs_read",
+    "datetime",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "fs_read",
+    "cloudwatch.get_metric_data",
+    "lookup_cloudtrail_events",
+    "lookup_cloudtrail_events",
+    "lambda.get_function_configuration",
+    "lambda.get_function_configuration",
+    "query_cloudwatch_logs",
+    "query_cloudwatch_logs",
+    "lambda.get_function_event_invoke_config",
+    "subagent",
+    "dynamodb.scan",
+    "cloudformation.describe_stacks",
+    "query_cloudwatch_logs",
+    "query_cloudwatch_logs",
+    "cloudwatch.get_metric_data",
+    "subagent"
+  ],
+  "maxContextUtilizationPct": 9.1,
+  "skillsRead": [
+    "{\"file_path\": \"/aidevops/skills/system/exploring-metrics/SKILL.md\"}",
+    "{\"file_path\": \"/aidevops/skills/system/investigating-infrastructure-changes/SKILL.md\"}",
+    "{\"file_path\": \"/aidevops/skills/system/searching-logs/SKILL.md\"}",
+    "{\"file_path\": \"/aidevops/skills/user/checkout-payment-stall/SKILL.md\"}"
+  ],
+  "recordTypes": {
+    "finding": 3,
+    "investigation_gap": 4,
+    "investigation_summary": 1,
+    "investigation_summary_md": 1,
+    "message": 40,
+    "mitigation_summary": 1,
+    "mitigation_summary_md": 1,
+    "observation": 9,
+    "preliminary_mitigation_summary": 1,
+    "preliminary_mitigation_summary_md": 1,
+    "symptom": 4,
+    "ui_investigation_summary": 17,
+    "utilization": 29
+  },
+  "result": []
+}
