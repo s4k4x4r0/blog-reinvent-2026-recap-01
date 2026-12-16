@@ -141,7 +141,7 @@
 - 業務の設定：食品の通販サイト。外部の決済サービス（決済代行）を使い、支払い画面へリダイレクトする。決済手段はカード、コンビニ払い、後払い。リダイレクトの途中で離脱して完了しないこともよくある
 - 障害のシナリオ：決済完了の通知（Webhook）の署名検証用の鍵の設定ミスで、本物の通知を不正として弾く。ユーザーは支払ったのに注文が「決済待ち」のまま。汎用の監視（5xx、レイテンシ）では見えにくく、署名違反は 4xx と WARN ログとして出る。ビジネスとしては決済の完了率（決済待ちの滞留）を見るべき、という整理（ユーザー合意）
 - 画面も作る（イメージしやすいため）：商品一覧、注文、決済サービスの支払い画面（モック）、注文完了、注文履歴
-- アラームからの自動調査：CloudWatch アラームから Ops Agent を直接起動する公式の手段は見当たらない。公式の re:Post 記事の「アラーム → EventBridge → Lambda → Ops Agent」でつなぐ。セッションで Omni がどう起動していたかは説明がなく不明（Omni のドキュメントを調査中）
+- アラームからの自動調査：CloudWatch アラームから Ops Agent を直接起動する公式の手段は見当たらない。公式の re:Post 記事の「アラーム → EventBridge → Lambda → Ops Agent」でつなぐ。セッションのデモは、Omni の alert に組み込まれた自動起動の設定（後述の調査）で動いていたと考えられる。今回は Omni を扱わない方針のため、EventBridge でつなぐ
 
 ### 第1回の骨格（2026-12-09 決定）
 
@@ -196,6 +196,17 @@
   - FAQ の説明：Code talks は "code talks with live demos"、Chalk talks は "chalk talks where architects diagram solutions in real time"
   - レベル 400："Advanced implementation: Expert"。"Choose based on your experience with the topic, not your job title."
 
+### 調査：CloudWatch Omni からの Ops Agent の自動起動（2026-12-16、公式ドキュメント）
+
+- Omni の alert の作成・編集フォームに「Auto-trigger an investigation with your agent」がある。agent と severity を選び、選んだ severity で breach すると Omni が調査を始める。Omni 自身の integration（invocation role）で動き、EventBridge を経由するという記述はない
+  - https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-alerts.html
+  - https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/omni-investigate-with-the-aws-devops-agent.html
+- 前提：Omni の space に Agent Space（同じアカウント・リージョン）を接続する。Omni の alert は CloudWatch アラームとは別物
+- 普通の CloudWatch アラームから Ops Agent を起動するネイティブのアクションはない。公式の起動方法は組み込み連携、Webhook、手動。EventBridge/SNS ＋ Lambda で Webhook か CreateBacklogTask を呼ぶのは re:Post の実装例
+- Ops Agent の EventBridge 連携は出力側のみ（source `aws.aidevops`）
+- Omni は東京リージョン対応（12 リージョン）。Omni Alerts と investigation agent は追加料金なし。取り込み・保存・分析に料金、30 日・$1,000 の無料トライアルあり
+- 第2回 5-3 の「アラームから自動で調査」も、この Omni の機能と考えられる
+
 ### 調査：AWS Ops Agent の実現性（2026-12-16、サブエージェントによる公式ドキュメント調査）
 
 - 提供：2026-03-31 GA。東京を含む商用 15 リージョン。申請不要。API/CLI（`aws devops-agent`）/IAM（`aidevops:`）は旧名のまま
@@ -212,7 +223,38 @@
 - 未確認：同じアカウントを 2 つのスペースに monitor で関連付けられるか（可能と推測。最初に実機で確認）
 - Omni：二次情報のみ。東京リージョンは未提供という 2026-10 時点の記事あり。今回の比較には必須ではない
 
+### 03-ops-agent-ec-handson（2026-12-16 決定）
+
+- ゴール：セッションで紹介された構成（runbook を skill としてリポジトリで管理し、IaC で Ops Agent に渡し、アラームをきっかけに自動で調査させる）を、EC サイトで試す。所感と、skill のありなしの比較を記事にする
+- 構成（東京リージョン、AWS SAM）
+  - 画面：商品一覧、注文、決済サービスの支払い画面（モック）、注文完了、注文履歴。API Gateway ＋ Lambda で HTML を返す
+  - 注文 API：API Gateway ＋ Lambda（Python）＋ DynamoDB。注文を作ると「決済待ち」
+  - 決済サービスのモック：Lambda。少し待ってから署名付きの決済完了通知（Webhook）を送る。失敗したら再送する
+  - 通知の受け口：Lambda。署名を検証し、注文を「確定」にする。署名違反は 4xx を返し WARN ログ
+  - 注文を流す仕組み：EventBridge Scheduler で決済手段を混ぜて数分おきに注文
+  - 汎用の監視：API の 5xx、Lambda のエラー、レイテンシのアラーム（ブループリント相当）
+  - 業務の監視：決済待ちの注文の数、一定時間内の注文確定率のカスタムメトリクスとアラーム
+  - skill：`ops/skills/` に runbook を書き、CloudFormation（`AWS::DevOpsAgent::Asset`）で片方の Agent Space にだけ登録
+  - Ops Agent：Agent Space を 2 つ。同じアカウントを関連付ける。アラーム → EventBridge → Lambda → 両方に同じ内容で調査を起動
+- 手順
+  1. 同じアカウントを 2 つの Agent Space に関連付けられるかを最初に確認
+  2. 構築し、正常な状態で注文を流す
+  3. 署名検証用の鍵の設定を誤った値に変えて障害を起こす
+  4. 自動で始まった調査を記録（調査時間、原因が正解と合うか、調査の手順、費用）
+  5. 復旧し、20 分以上あけて繰り返す（3 回ずつ。時間が足りなければ減らす）
+- 正解の原因：Webhook 受け口の署名検証用の鍵（環境変数）が誤った値に変更されたこと
+- 公平性：Fast agent の設定を両方でそろえる。フィードバックを送らない。試行は同じ日にまとめる
+- 費用：Ops Agent 30 ドル前後（上限 50 ドル）。かかった費用を記録する
+- 成果物：poc/03-ops-agent-ec-handson/ にアプリと IaC、skill、計測スクリプト。結果は NOTES.md
+
 ## 技術スタック
+
+### 03-ops-agent-ec-handson（2026-12-16 決定）
+
+- AWS SAM（CloudFormation）：Agent Space と skill を IaC で作るセッションの構成に合わせ、1 つのテンプレートにまとめられるため
+- Python 3.13 の Lambda、API Gateway（REST か HTTP API）、DynamoDB、EventBridge（Scheduler とルール）、CloudWatch（カスタムメトリクスは EMF）
+- AWS Ops Agent（CLI は `aws devops-agent`、CloudFormation は `AWS::DevOpsAgent::*`）
+- 東京リージョン（ap-northeast-1）
 
 ### 02-session-report（2026-12-11 決定）
 

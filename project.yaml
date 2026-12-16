@@ -16,3 +16,5 @@ articles:
     title: "re:Invent 2026 英語が聞き取れなくても楽しめた、AIエージェントで障害対応するCode Talk参加レポート"
     phase: posted
     wordpress_post_id: 8270
+  - id: 03-ops-agent-ec-handson
+    title: "AWS Ops Agent に EC サイトの障害を調査させてみた（仮）"
