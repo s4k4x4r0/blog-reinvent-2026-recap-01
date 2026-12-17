@@ -545,6 +545,18 @@
 - 文章の比率を小さくし（画像・表・箇条書き・コードブロックを活かす）、さらっと読める仕上がりにする
 - 構成の見直しのあと、そのまま下書きレビューに進む
 
+#### 検証項目 5：試行 4（Ops Agent に対処計画を実行させる、2026-12-17 UTC）
+
+- 準備：skill ありの Agent Space に ElevatedActionsEnabled と AgentElevatedRoleArn（受け口の Lambda の GetFunctionConfiguration / UpdateFunctionConfiguration だけを許可）を設定。信頼ポリシーには sts:SetSourceIdentity が必須（ないと Association の作成でエラー。sts:TagSession は推奨）
+- 10:09:02 障害 → 10:16:26 アラーム → 10:16:28 調査（skill ありのみ）→ 10:26:55 完了。対処計画は今回も「Manual only」
+- 「Start mitigation in chat」→ 承認カード。ステージ 1 の Apply は「Run by you」：「lambda:update_function_configuration is denied for the agent's use_aws tool (This call changes configuration of function ... other than MemorySize, Timeout and EphemeralStorage.Size.)」。Ops Agent が Lambda の設定で変えられるのはメモリ、タイムアウト、一時ストレージだけで、環境変数は対象外
+- Approve → 事前の確認 4/4 → 実行すべき CLI コマンド（RevisionId 指定）を表示して待機 → 筆者が 10:37:36 に鍵を戻して Mark as done → 4 分後の再確認で事後の確認 8/8 → ステージ 1 が「Succeeded」。Goals は滞留のアラーム以外が On target に
+- ステージ 2（最終確認）は破棄された注文の手動確定後に実行する決まり。費用を抑えるため Pause here で止め、26 件をスクリプトで確定した
+- 計画に沿って直すと、復旧が記録に残る。計画の外で直した試行 1〜3 は「未着手」のまま
+- 画像：poc/images/ops-agent-mitigation-{approval-manual-step,run-by-you,stage1-succeeded}.png
+- 使用量（10:45 UTC）：調査 1.313 時間、チャット 0.076 時間、システム学習 0.174 時間。定価で約 47 ドル。これ以上 Ops Agent は使わない
+- 調査を起動する Lambda の対象を 2 つの Agent Space に戻し、無効のままにした
+
 ## ブログポイント
 
 ### 03-ops-agent-ec-handson
