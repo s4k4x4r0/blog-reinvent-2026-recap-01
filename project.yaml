@@ -17,6 +17,6 @@ articles:
     phase: posted
     wordpress_post_id: 8270
   - id: 03-ops-agent-ec-handson
-    title: "AWS Ops Agent に EC サイトの障害を調査させてみた（仮）"
+    title: "AWS Ops AgentにECサイトの決済障害を自動で調査させてみた：構成・調査の中身・費用"
     phase: poc_completed
     wordpress_post_id: null
