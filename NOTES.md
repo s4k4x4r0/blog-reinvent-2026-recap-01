@@ -298,6 +298,19 @@
   - IaC のドリフト検出、ステータスページ更新、顧客連絡、SSM Automation：記載なし。外部の自動化は EventBridge の出力イベント（Investigation / Mitigation の完了など）でつなぐ
 - 課金：Investigations、Evaluations、On-demand SRE tasks（chat）がいずれも 0.0083 ドル/agent 秒。mitigation の実行の課金区分は記載なし
 
+### 調査：Ops Agent の調査を短く・安くする調整（2026-12-17、公式ドキュメント）
+
+- 調査の深さ、最大時間、モデル、effort を指定する設定はない。1 回の実行は最大 90 分。開始時に選べるのは Priority（実行順）だけ
+- チャットの「Balanced」はモデルの tier（Smart / Balanced / Fast）、「High」は thinking level（Low〜Max）。チャットだけの設定
+- Fast agent はコンソールの Agent Space → Configuration でオフにできる。オフにすると調査時間（＝費用）は減るが、原因の速報が出なくなる。Fast agent の時間は調査時間として課金される
+- AGENTS.md（INCIDENT_RCA / INCIDENT_MITIGATION 用）で範囲を絞るよう指示はできるが、効果は保証されない（未検証）。対処計画の作成は管理エージェントで、オフにする設定はない
+- triage 用の skill に skip 条件を書けば、調査自体を起動させない（公式例：保守時間中の MEDIUM/LOW を skip）。20 分以内の重複は既存の調査に紐付く
+- 月額の上限、予算、アラートの仕組みはない（get-account-usage の limit -1 は上限なし）
+- 長い作業の切り出し：Mitigation plan の「Copy spec」（Agent-ready spec）を手元のコーディングエージェントに渡す。MCP（Kiro、Claude Code のプラグイン、Cursor）、A2A（CancelTask で調査を中止できる）でもつながる
+  - https://docs.aws.amazon.com/devopsagent/latest/userguide/production-operations-autonomous-incident-response.html
+  - https://docs.aws.amazon.com/devopsagent/latest/userguide/about-aws-devops-agent-agent-instructions.html
+  - https://docs.aws.amazon.com/devopsagent/latest/userguide/connecting-to-the-devops-agent-mcp-server.html
+
 ## 技術スタック
 
 ### 03-ops-agent-ec-handson（2026-12-16 決定）
