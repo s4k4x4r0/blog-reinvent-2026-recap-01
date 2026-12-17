@@ -280,6 +280,24 @@
   - [ ] CloudWatch のロググループを削除
   - [ ] AWS Budgets を削除
 
+### 調査：原因の特定後に Ops Agent ができること（2026-12-17、公式ドキュメント）
+
+- 変更系の操作（directed actions）は既定で無効。Agent Space の ElevatedActionsEnabled、アカウントごとの AgentElevatedRoleArn、AWS 管理の Supported actions のすべてを満たし、1 操作ごとに人が承認したときだけ実行する
+  - https://docs.aws.amazon.com/devopsagent/latest/userguide/working-with-devops-agent-working-with-directed-actions.html
+- Mitigation plan の実行（2026-12-02 追加）：1 ステージごとに承認（承認カードは 30 分で失効）。各ステージは Pre-validation → Apply → Verification。Goals を Met / Not met で確認。ロールバックは手順を示すだけで実行しない。第三者システムの変更は plan 内では常に手動ステップ
+  - https://docs.aws.amazon.com/devopsagent/latest/userguide/production-operations-mitigation-plans-index.html
+- 実行しない操作：削除系、permissions boundary の変更、iam:PassRole が要る操作、DESTRUCTIVE な 3P ツール
+- 作業ごとの可否
+  - 設定ミスの修正：承認つきでできる（Supported actions に入っていれば。Lambda の環境変数更新が入っているかはコンソールの View Supported Actions で要確認）
+  - 再起動・スケール：承認つきでできる（EC2 の Start/Stop/Reboot、DynamoDB のキャパシティ更新が例）。DLQ の redrive などは不明（sqs:PurgeQueue は例にある）
+  - デプロイのロールバック、PR・issue の作成、CI/CD の再実行（GitHub / GitLab / Azure DevOps）：チャットでの 3P directed action として承認つきでできる（2026-11-20 追加）
+  - チケット：ServiceNow / PagerDuty は自動投稿と承認つき作成・更新。Jira はネイティブ連携なし（MCP でつなぐ）
+  - Slack / Teams：調査ごとに要約カードを投稿・更新
+  - AWS サポートのケース作成：Web アプリの Ask for human support から（調査ログを添付）。support:CreateCase が要る
+  - ポストモーテム：調査結果を Markdown でダウンロードできる。Improvements ページで週次の再発防止の提案（自動実装はしない）
+  - IaC のドリフト検出、ステータスページ更新、顧客連絡、SSM Automation：記載なし。外部の自動化は EventBridge の出力イベント（Investigation / Mitigation の完了など）でつなぐ
+- 課金：Investigations、Evaluations、On-demand SRE tasks（chat）がいずれも 0.0083 ドル/agent 秒。mitigation の実行の課金区分は記載なし
+
 ## 技術スタック
 
 ### 03-ops-agent-ec-handson（2026-12-16 決定）
