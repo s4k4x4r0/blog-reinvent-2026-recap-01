@@ -475,6 +475,15 @@
 - 費用の確定（2026-12-17 00:36 UTC、新しいタスクなし）：調査 1.127 時間（4,056 秒）、システム学習 0.174 時間（628 秒）。調査は 18:05・19:01 時点より増えており、集計に遅れがあった。調査タスクの実時間の合計（3,792 秒）より多いのは、Fast agent など並行して動くエージェントの時間も足されるためとみられる（推測）
   - 定価の見積もり：調査 4,056 秒 × 0.0083 ドル ≒ 33.7 ドル。システム学習も同じ単価なら 628 秒 ≒ 5.2 ドル。合計 約 39 ドル（予算 50 ドル以内）。トライアルやクレジットの適用は未確認
 
+#### 調査の中身の追加分析（2026-12-17、ユーザーの問いへの回答）
+
+- skill ありの試行 3：+23 秒に skill の「見るメトリクス」と同じ並びで取得を計画 → +32 秒に WebhookRejected（Reason=invalid_signature）を確認 → +41 秒に「拒否がブロック状に起きている」ことから設定変更を疑い CloudTrail へ → +58 秒に鍵の変更と不一致を確認。+58〜178 秒は周辺調査（過去の障害の時期、影響件数、再送設定）、+178〜508 秒は対処計画のサブエージェント（propose-mitigation、preloaded skill: proposing-mitigations）
+- skill なしは WebhookRejected からではなく、標準の skill（investigating-infrastructure-changes）に沿って直近の変更から入った。試行 1 は +35 秒に CloudTrail → +43 秒に UpdateFunctionConfiguration を発見。試行 3 はアラームの履歴（30 分おきの繰り返し）→ +44 秒に受け口と送信側の Lambda の設定を取得 → +57 秒に鍵の不一致を直接確認（送信側が同じアカウントにあるためにできたこと）
+- 障害は Ops Agent ではなく筆者が手作業で直した（Mitigation plan は Manual only / Not started）。Ops Agent に変更まで任せるには、昇格アクション用のロール（AgentElevatedRoleArn）と ElevatedActionsEnabled を設定し、計画を 1 段階ずつ承認する
+- Operator Web App の右下のエラー：Web アプリが AWS サポートの API（support:DescribeServices / DescribeSupportLevel）を呼び、組織の SCP の明示的な拒否で失敗している。調査には影響しない。記事には載せない（組織固有。エラー文にアカウント ID と組織 ID が入る）
+- ユーザーの仮説：周辺調査の範囲や対処手順の情報を skill で与えれば、調査時間（＝費用）を短くできたかもしれない。未検証
+- 記事に追加（ユーザー合意）：構成要素の表（1 章）、時系列の表（5-1）、原因に目を付けた理由と原因確認後の作業（5-2）、直したのは筆者であること（5-4）
+
 ## ブログポイント
 
 ### 03-ops-agent-ec-handson
