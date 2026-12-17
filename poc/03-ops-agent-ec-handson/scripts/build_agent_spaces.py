@@ -39,6 +39,36 @@ Resources:
               - Effect: Allow
                 Action: iam:CreateServiceLinkedRole
                 Resource: !Sub arn:aws:iam::${AWS::AccountId}:role/aws-service-role/resource-explorer-2.amazonaws.com/AWSServiceRoleForResourceExplorer
+  ElevatedRole:
+    # Ops Agent が対処を実行するときに使うロール。受け口の Lambda の設定変更だけを許可する
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ec-shop-ops-agent-elevated-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: aidevops.amazonaws.com
+            Action:
+              - sts:AssumeRole
+              - sts:SetSourceIdentity
+              - sts:TagSession
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+              ArnLike:
+                aws:SourceArn: !Sub arn:aws:aidevops:${AWS::Region}:${AWS::AccountId}:agentspace/*
+      Policies:
+        - PolicyName: UpdateWebhookConfigOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:GetFunctionConfiguration
+                  - lambda:UpdateFunctionConfiguration
+                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:ec-shop-payment-webhook
   OperatorRole:
     Type: AWS::IAM::Role
     Properties:
@@ -67,7 +97,7 @@ SPACE = """  {lid}Space:
     Properties:
       Name: {name}
       Description: "{desc}"
-      Locale: ja
+      Locale: ja{prefs}
       OperatorApp:
         Iam:
           OperatorAppRoleArn: !GetAtt OperatorRole.Arn
@@ -80,7 +110,7 @@ SPACE = """  {lid}Space:
         Aws:
           AssumableRoleArn: !GetAtt AgentRole.Arn
           AccountId: !Ref AWS::AccountId
-          AccountType: monitor
+          AccountType: monitor{elevated}
 """
 
 ASSET = """  {lid}Skill{idx}:
@@ -109,8 +139,11 @@ def parse_skill(path: pathlib.Path):
 
 def main():
     parts = [HEADER]
-    parts.append(SPACE.format(lid="WithSkill", name="ec-shop-with-skill", desc="ec-shop: skill (runbook) を渡した Agent Space"))
-    parts.append(SPACE.format(lid="NoSkill", name="ec-shop-no-skill", desc="ec-shop: skill を渡していない Agent Space"))
+    # skill ありの Agent Space だけ、承認つきで対処を実行できるようにする
+    prefs = "\n      Preferences:\n        ElevatedActionsEnabled: true"
+    elevated = "\n          AgentElevatedRoleArn: !GetAtt ElevatedRole.Arn"
+    parts.append(SPACE.format(lid="WithSkill", name="ec-shop-with-skill", desc="ec-shop: skill (runbook) を渡した Agent Space", prefs=prefs, elevated=elevated))
+    parts.append(SPACE.format(lid="NoSkill", name="ec-shop-no-skill", desc="ec-shop: skill を渡していない Agent Space", prefs="", elevated=""))
     for i, skill in enumerate(sorted(SKILLS.glob("*/SKILL.md"))):
         name, desc, text = parse_skill(skill)
         body = "\n".join("            " + line if line else "" for line in text.splitlines())

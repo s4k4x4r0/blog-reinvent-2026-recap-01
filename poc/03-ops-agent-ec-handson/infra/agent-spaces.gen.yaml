@@ -27,6 +27,36 @@ Resources:
               - Effect: Allow
                 Action: iam:CreateServiceLinkedRole
                 Resource: !Sub arn:aws:iam::${AWS::AccountId}:role/aws-service-role/resource-explorer-2.amazonaws.com/AWSServiceRoleForResourceExplorer
+  ElevatedRole:
+    # Ops Agent が対処を実行するときに使うロール。受け口の Lambda の設定変更だけを許可する
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: ec-shop-ops-agent-elevated-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: aidevops.amazonaws.com
+            Action:
+              - sts:AssumeRole
+              - sts:SetSourceIdentity
+              - sts:TagSession
+            Condition:
+              StringEquals:
+                aws:SourceAccount: !Ref AWS::AccountId
+              ArnLike:
+                aws:SourceArn: !Sub arn:aws:aidevops:${AWS::Region}:${AWS::AccountId}:agentspace/*
+      Policies:
+        - PolicyName: UpdateWebhookConfigOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action:
+                  - lambda:GetFunctionConfiguration
+                  - lambda:UpdateFunctionConfiguration
+                Resource: !Sub arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:ec-shop-payment-webhook
   OperatorRole:
     Type: AWS::IAM::Role
     Properties:
@@ -54,6 +84,8 @@ Resources:
       Name: ec-shop-with-skill
       Description: "ec-shop: skill (runbook) を渡した Agent Space"
       Locale: ja
+      Preferences:
+        ElevatedActionsEnabled: true
       OperatorApp:
         Iam:
           OperatorAppRoleArn: !GetAtt OperatorRole.Arn
@@ -67,6 +99,7 @@ Resources:
           AssumableRoleArn: !GetAtt AgentRole.Arn
           AccountId: !Ref AWS::AccountId
           AccountType: monitor
+          AgentElevatedRoleArn: !GetAtt ElevatedRole.Arn
   NoSkillSpace:
     Type: AWS::DevOpsAgent::AgentSpace
     DependsOn: [AgentRole, OperatorRole]
