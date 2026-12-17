@@ -618,6 +618,14 @@
 
 ## ログ
 
+### 2026-12-17: 第3回を WordPress に下書き投稿
+
+- yomiyasu で推敲（読点の位置のみ 20 か所）し、draft.md に反映
+- 投稿 ID 8307（下書き）。カテゴリ：クラウド。タグ：AWS、re:Invent、AI エージェント、CloudWatch、Ops Agent、オブザーバビリティ、Lambda
+- アイキャッチ：warm-editorial（ユーザー選択）、メディア ID 8298
+- 公開リポジトリの履歴に残る画像の「sakai」は書き換えない（ユーザー判断。コミット作者名で既に公開されているため）
+- AWS の検証環境（SAM スタック ec-shop、ec-shop-ops-agent）はまだ残っている。公開後に後片付け
+
 ### 2026-12-11: 第2回を WordPress に下書き投稿
 
 - yomiyasu で推敲（読点の位置のみ 11 か所）し、draft.md に反映
