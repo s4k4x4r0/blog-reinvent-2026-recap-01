@@ -447,6 +447,19 @@
 - 追加のブログポイント：障害から検知まで約 8 分かかり、原因の特定（1 分以内）より長い。アラームの設計（3 分の滞留、2/3 データポイント）が全体の時間を決めている
 - 記事に載せる抜粋のマスク対象：アカウント ID、メールアドレス、SSO のロール名（AWSReservedSSO_…）、Agent Space の ID、Operator Web App の URL、API の URL。鍵の `whsec_demo_dummy_…` はダミーなので載せてよい（環境変数の値が調査結果に出る実例として使える）
 
+#### Ops Agent の画面のスクリーンショット（2026-12-17）
+
+- Operator Web App が headless ブラウザで読み込めなかった原因：データ用 API（`dp.aidevops.<region>.api.aws`）の前段の ALB（`server: awselb/2.0`）が、ユーザーエージェントに「HeadlessChrome」を含むリクエストを 403 で拒否していた（ユーザーの別セッションで特定）。agent-browser を起動するときに `AGENT_BROWSER_ARGS="--user-agent=…Chrome/149…"` を渡すと撮れた。毎回同じ指定を渡さないと、常駐プロセスがブラウザを起動し直して空白になる。ユーザーエージェントにカンマを入れない
+- 撮影した画像（メールアドレスとアカウント ID は画面上の文字を置き換えてマスク）：`poc/images/ops-agent-with-skill-{summary,investigation-timeline,root-cause,mitigation-plan}.png`、`poc/images/ops-agent-no-skill-{summary,investigation-timeline}.png`（いずれも試行 3）
+- 画面から分かったこと
+  - Investigation timeline の最初に、読んだ skill と memory が一覧で出る。skill ありは `user/checkout-payment-stall/SKILL.md` と部品ごとの memory、skill なしは overview と ec-shop の memory と、存在しない `user/checkout-payment-stall/SKILL.md`（画面上は「Read skill」と出る）
+  - 「Steering +46s」：Fast agent（並行で走る速報用のエージェント）が同じ障害を調べ終え、根本原因の報告をメインのエージェントに渡していた。どの回も 40 秒前後で原因の証拠に触れていたのは、この Fast agent の影響が大きいとみられる
+    - -> ブログ: 調査開始から 46 秒で Fast agent が根本原因を出し、メインのエージェントを方向づける
+  - Summary にはインシデントの要約、根本原因（確認済み）、緩和策（提案）、数値のカード、グラフがまとまる。skill なしのグラフには、3 回の鍵の変更と ALARM の時刻が注記されていた
+  - Mitigation plan は「Manual only / Not started」。Goals（例：決済待ちの滞留を 3 未満に 5 分保つ、拒否される通知を 0 件に 10 分保つ）を定期的に確認し、Off target / On target を表示する。計画は 1 段階ずつ承認しながらチャットで実行する形
+    - -> ブログ: 対処は自動では実行されない。計画と成功条件（Goals）まで用意し、人が承認して 1 段階ずつ実行する
+  - 画面上の「Investigation hours used: 01:08」は、get-account-usage の値（0.836 時間）より大きい。何を数えているかは未確認
+
 ## ブログポイント
 
 ### 03-ops-agent-ec-handson
