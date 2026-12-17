@@ -624,7 +624,10 @@
 - 投稿 ID 8307（下書き）。カテゴリ：クラウド。タグ：AWS、re:Invent、AI エージェント、CloudWatch、Ops Agent、オブザーバビリティ、Lambda
 - アイキャッチ：warm-editorial（ユーザー選択）、メディア ID 8298
 - 公開リポジトリの履歴に残る画像の「sakai」は書き換えない（ユーザー判断。コミット作者名で既に公開されているため）
-- AWS の検証環境（SAM スタック ec-shop、ec-shop-ops-agent）はまだ残っている。公開後に後片付け
+- 記事は公開済み（ユーザー）
+- 後片付け（2026-12-17）：スタック ec-shop、ec-shop-ops-agent（Agent Space 2 つと自動で作られた memory、IAM ロール）、aws-sam-cli-managed-default（SAM の S3 バケットを空にして削除）、Lambda のロググループ 7 つを削除。関数、テーブル、スケジュール、ルール、アラーム、API、Agent Space、ロールが残っていないことを確認
+  - 残したもの：Resource Explorer のインデックスとサービスリンクロール（2025-10 から存在、検証と無関係）、サービスリンクロール AWSServiceRoleForAIDevOps（無料。Ops Agent を再び使うときに要る）、カスタムメトリクス EcShop のデータ（送信が止まれば課金されず、自動で期限切れ）
+  - 最終の使用量：調査 1.313 時間、チャット 0.167 時間、システム学習 0.174 時間（定価で約 49 ドル）
 
 ### 2026-12-11: 第2回を WordPress に下書き投稿
 
