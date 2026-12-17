@@ -482,6 +482,7 @@
 - 障害は Ops Agent ではなく筆者が手作業で直した（Mitigation plan は Manual only / Not started）。Ops Agent に変更まで任せるには、昇格アクション用のロール（AgentElevatedRoleArn）と ElevatedActionsEnabled を設定し、計画を 1 段階ずつ承認する
 - Operator Web App の右下のエラー：Web アプリが AWS サポートの API（support:DescribeServices / DescribeSupportLevel）を呼び、組織の SCP の明示的な拒否で失敗している。調査には影響しない。記事には載せない（組織固有。エラー文にアカウント ID と組織 ID が入る）
 - ユーザーの仮説：周辺調査の範囲や対処手順の情報を skill で与えれば、調査時間（＝費用）を短くできたかもしれない。未検証
+  - 追加の検証はせず、考察として記事の 7-1 に入れる（2026-12-17 ユーザー判断）
 - 記事に追加（ユーザー合意）：構成要素の表（1 章）、時系列の表（5-1）、原因に目を付けた理由と原因確認後の作業（5-2）、直したのは筆者であること（5-4）
 
 ## ブログポイント
