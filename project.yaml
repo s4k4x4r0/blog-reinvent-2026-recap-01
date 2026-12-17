@@ -5,7 +5,7 @@ title: "re:Invent 2026 COP407 Build-time context"              # プロジェク
 # articles:
 #   - id: lambda-durable-functions       # 記事ID（blog/ 配下のディレクトリ名）
 #     title: "Lambda Durable Functionを試してみた"
-#     phase: idea_completed               # idea_completed | poc_completed | draft_completed | posted
+#     phase: poc_completed               # idea_completed | poc_completed | draft_completed | posted
 #     wordpress_post_id: null             # 投稿後にセットされる
 articles:
   - id: 01-build-time-context
@@ -18,5 +18,5 @@ articles:
     wordpress_post_id: 8270
   - id: 03-ops-agent-ec-handson
     title: "AWS Ops Agent に EC サイトの障害を調査させてみた（仮）"
-    phase: idea_completed
+    phase: poc_completed
     wordpress_post_id: null
