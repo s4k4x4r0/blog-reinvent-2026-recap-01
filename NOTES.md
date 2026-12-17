@@ -567,6 +567,8 @@
 - 「デプロイ前のコード変更のリスク分析」は CloudFormation のスキーマ（Association の Capabilities の説明に code change risk analysis）と Operator Web App のチャットの回答を根拠に残した
 - 画像：summary.png のグラフ注記のユーザー名と、run-by-you.png の RevisionId をぼかした。ぼかす前の画像は公開リポジトリの過去のコミットに残っている（履歴の書き換えはユーザー判断待ち）
 
+- 2 章を「この記事で試したいことと結果」に差し替え（2026-12-17、ユーザー指示）。「仕組みを作れるか」は作れて当たり前で問いとして成立しないため、問いを ① 自動検知・自動調査の仕組みを作る大変さ ② コスト ③ できることと制約 の 3 つにした。着想の図の右側も同じ 3 つに。テンプレートはアプリ用（SAM）と Agent Space 用（CloudFormation）の 2 つと正確に書いた
+
 ## ブログポイント
 
 ### 03-ops-agent-ec-handson
