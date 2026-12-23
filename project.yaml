@@ -20,3 +20,5 @@ articles:
     title: "AWS Ops AgentにECサイトの決済障害を調査させてみた：できること、コスト、覚えておきたいこと"
     phase: posted
     wordpress_post_id: 8307
+  - id: 04-ops-agent-alternatives
+    title: "システム運用に AI エージェントを使う選択肢の俯瞰と AWS Ops Agent の位置づけ（仮）"
