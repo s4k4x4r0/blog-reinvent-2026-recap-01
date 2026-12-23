@@ -124,6 +124,14 @@
   - 掛け合いは、英語が分からずどの話のときか結び付かない。「Omni と Ops Agent の画面を行き来するのは嫌だ」は聞き取れて、ふふっとなった（文字起こし：「コンソールを切り替えるのが好きな人はいますか？ 誰もいませんよね」）
   - Q&A の特別な枠はなかった。終了後に質問に行く人はいたと思うが、筆者はすぐ会場を出た
 
+### 第4回の企画（2026-12-23 検討中）
+
+- ユーザーのアイデア：Ops Agent の導入を考えている人向けに、(1) 他のサービスと比べてどうか、(2) ローカルから Claude Code や Codex で障害を調査するのとどう違うか、をまとめる
+- 他サービスの選定基準：日本でのサービス提供状況、日本語の技術記事の数、日本語ドキュメントの多さなど、日本での注目度とサポート・コミュニティの活発さ
+- ローカルのエージェントとの違いの例（ユーザー）：Ops Agent は自律的に動く、AWS マネージド、ハーネスとして自律的な学習（コンテキストの蓄積）や AWS に特化した運用ノウハウが組み込まれている、料金が AWS 利用料として請求される。同じところも同じと述べる
+- どちらの比較も、比較観点が偏らないよう俯瞰的に広く出す（ユーザー指示）
+- 未決定：机上の比較か手を動かすか、1 本か 2 本か、公開日、ローカルのエージェントの種類
+
 ### 第3回の企画（2026-12-16 検討中）
 
 - 公開：2026-12-17 23 時（JST）までに公開できればよい
@@ -195,6 +203,16 @@
   - Build it yourself（ハンズオン）：Workshops、Labs、Gamified learning
   - FAQ の説明：Code talks は "code talks with live demos"、Chalk talks は "chalk talks where architects diagram solutions in real time"
   - レベル 400："Advanced implementation: Expert"。"Choose based on your experience with the topic, not your job title."
+
+### 調査：Ops Agent の比較対象の候補（2026-12-23、サブエージェントの Web 調査）
+
+- 推奨：Datadog Bits AI SRE（現 Bits Investigation。2025-12 GA、日本法人、国内事例・日本語検証記事が最多）、Azure SRE Agent（2026-03 GA、東日本・西日本対応、日本語 Learn、日本語記事は Ops Agent に次ぐ。常時課金＋トークン従量）、PagerDuty Paige（2026-11 GA、日本法人が国内展開。Ops Agent と組み合わせる関係にもなる）、Waroom（国産、2026-11-30 リリース、β 相当、追加費用なし）または New Relic Autopilot（プレビュー）
+- 不公平になるため外す：Gemini Cloud Assist investigations（プレビュー、条件付き、データ所在地の注意）、Elastic nightshift（プライベートプレビュー）、Dynatrace 自律版（提供予定）、incident.io / Rootly / Resolve.ai / Cleric（日本の情報がほぼない）、Mackerel（AI 調査機能が製品化されていない）
+- 日本語記事の目安（Qiita API の件数）：Ops Agent（DevOps Agent）本文 241 件、Azure SRE Agent 40 件、Bits AI SRE 10 件、Paige 1 件
+- 未確認：Bits AI SRE の AP1 対応、Paige と Azure SRE Agent の日本語応答、Ops Agent の日本語 UI
+  - https://www.datadoghq.com/ja/about/latest-news/press-releases/datadog-launches-bits-ai-sre-agent-to-resolve-incidents-faster/
+  - https://learn.microsoft.com/azure/sre-agent/supported-regions
+  - https://support.pagerduty.com/main/changelog/sre-agent-is-generally-available
 
 ### 調査：CloudWatch Omni からの Ops Agent の自動起動（2026-12-16、公式ドキュメント）
 
