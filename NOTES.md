@@ -143,6 +143,7 @@
 - 調査の進め方（ユーザー提案、2026-12-23）：概況の調査なので「観点の地図」を作り、台帳を埋めていく。調べる → 疑う（別のサブエージェントが出典の照合・反証・抜け漏れ探し）→ 穴だけ調べ直す、を最大 3 周。終了条件は「全マスが埋まり重要な主張は一次情報か独立した 2 出典で確認」「2 周続けて新発見なし」「3 周」のどれか。調べる役と疑う役は常に別のサブエージェント
 - 地図 v1（ユーザー合意）：poc/04-ops-agent-alternatives/map.md。運用の範囲は日常の運用（コスト、パッチ、デプロイ）も含む。分類の原則は「ハーネスを誰が作り、どこで動かすか」（R1 クラウド事業者マネージド、R2a SaaS 監視、R2b SaaS インシデント管理、R3 汎用エージェント、R4 運用特化 OSS、R5 自作）。組み合わせのパターン、対象外とその理由は別の節。観点は 5 グループ 23 個（Ops Agent に有利な偏りを避けるため、ロックイン、カスタマイズ性、費用の上限などを追加）。調査の品質と応答時間は机上で比べられないので外す
 - 台帳：poc/04-ops-agent-alternatives/ledger.md（書き込むのはメインエージェントだけ）
+- 1 周目の調べる役（4 並行）完了：台帳 404 行（R1＋概況 82、R2 105、R3 96、R4・R5 121）。全行で 23 観点を埋めた。訂正：AWS MCP Server は東京を含む 6 リージョン追加、AWS 公式 SRE サンプルは LangGraph 製、OpenSRE は既定でサインインとホスト版モデル、New Relic Autopilot は 2026-07 GA、Paige の日本語は 2026-03 GA
 
 ### 第3回の企画（2026-12-16 検討中）
 
@@ -218,10 +219,10 @@
 
 ### 調査：Ops Agent の比較対象の候補（2026-12-23、サブエージェントの Web 調査）
 
-- 推奨：Datadog Bits AI SRE（現 Bits Investigation。2025-12 GA、日本法人、国内事例・日本語検証記事が最多）、Azure SRE Agent（2026-03 GA、東日本・西日本対応、日本語 Learn、日本語記事は Ops Agent に次ぐ。常時課金＋トークン従量）、PagerDuty Paige（2026-11 GA、日本法人が国内展開。Ops Agent と組み合わせる関係にもなる）、Waroom（国産、2026-11-30 リリース、β 相当、追加費用なし）または New Relic Autopilot（プレビュー）
+- 推奨：Datadog Bits AI SRE（現 Bits Investigation。2025-12 GA、日本法人、国内事例・日本語検証記事が最多）、Azure SRE Agent（2026-03 GA、東日本・西日本対応、日本語 Learn、日本語記事は Ops Agent に次ぐ。常時課金＋トークン従量）、PagerDuty Paige（2026-11 GA、日本法人が国内展開。Ops Agent と組み合わせる関係にもなる）、Waroom（国産、2026-11-30 リリース、β 相当、追加費用なし）または New Relic Autopilot（2026-07 GA）
 - 不公平になるため外す：Gemini Cloud Assist investigations（プレビュー、条件付き、データ所在地の注意）、Elastic nightshift（プライベートプレビュー）、Dynatrace 自律版（提供予定）、incident.io / Rootly / Resolve.ai / Cleric（日本の情報がほぼない）、Mackerel（AI 調査機能が製品化されていない）
 - 日本語記事の目安（Qiita API の件数）：Ops Agent（DevOps Agent）本文 241 件、Azure SRE Agent 40 件、Bits AI SRE 10 件、Paige 1 件
-- 未確認：Bits AI SRE の AP1 対応、Paige と Azure SRE Agent の日本語応答、Ops Agent の日本語 UI
+- 未確認：Bits AI SRE の AP1 対応、Azure SRE Agent の日本語応答、Ops Agent の日本語 UI（Paige の日本語は 2026-03 GA と判明）
   - https://www.datadoghq.com/ja/about/latest-news/press-releases/datadog-launches-bits-ai-sre-agent-to-resolve-incidents-faster/
   - https://learn.microsoft.com/azure/sre-agent/supported-regions
   - https://support.pagerduty.com/main/changelog/sre-agent-is-generally-available
@@ -231,10 +232,10 @@
 - 分類案（6 分類、重複なし）
   - A. AWS マネージドの自律調査エージェント：Ops Agent、CloudWatch investigations（Ops Agent への誘導あり。関連 API の利用料のみ。月 150 件・同時 2 件）、CloudWatch Omni
   - B. SaaS の AI SRE：Datadog Bits AI SRE、PagerDuty Paige、Waroom、New Relic
-  - C. 汎用コーディングエージェント＋運用用 Skills・MCP（対話）：Claude Code、Kiro CLI（旧 Q Developer CLI）、Codex CLI、Copilot CLI ＋ AWS MCP Server（2026-05 GA、追加料金なし、us-east-1/eu-central-1）、Agent Toolkit for AWS（Skills＋プラグイン）、awslabs/mcp（cloudwatch、cloudtrail、aws-api など）、Ops Agent の MCP/A2A（2026-06 公開。Claude Code プラグイン、Kiro power）
+  - C. 汎用コーディングエージェント＋運用用 Skills・MCP（対話）：Claude Code、Kiro CLI（旧 Q Developer CLI）、Codex CLI、Copilot CLI ＋ AWS MCP Server（2026-05 GA、追加料金なし。2026-10 に東京を含む 6 リージョンを追加、大阪は対象外）、Agent Toolkit for AWS（Skills＋プラグイン）、awslabs/mcp（cloudwatch、cloudtrail、aws-api など）、Ops Agent の MCP/A2A（2026-06 公開。Claude Code プラグイン、Kiro power）
   - D. 汎用エージェントを headless で自動起動：Claude Code `-p` / Agent SDK / GitHub Actions（use_bedrock）、Codex exec、Kiro CLI headless を EventBridge → Lambda/CodeBuild で。実例はコミュニティ中心（Poirot など）。自動化には API キー推奨（サブスクの規約に注意）
-  - E. 運用特化 OSS＋自前の LLM：HolmesGPT（CNCF Sandbox、Bedrock・AWS MCP 対応、スター約 4.2 千）、OpenSRE（Tracer、スター約 1.8 万、オープンコアの可能性）、K8sGPT（EKS 向け）。Keep はアラート集約（2025-05 Elastic 買収）
-  - F. AWS 上で自作：Bedrock AgentCore＋Strands Agents（公式ブログ・サンプルあり、日本語版も）
+  - E. 運用特化 OSS＋自前の LLM：HolmesGPT（CNCF Sandbox、Bedrock・AWS MCP 対応、スター約 4.2 千）、OpenSRE（Tracer、スター約 1.8 万。既定ではサインインとホスト版モデルを使う）、K8sGPT（EKS 向け）。Keep はアラート集約（2025-05 Elastic 買収）
+  - F. AWS 上で自作：Bedrock AgentCore＋Strands Agents（公式ブログ・サンプルあり、日本語版も。ただし公式の SRE マルチエージェントのサンプルは LangGraph 製）
 - 周辺：DevOps Guru は 2026-10-29 新規受付停止（移行先に Ops Agent）、SSM Incident Manager は 2025-11-07 新規受付停止（移行先は PagerDuty など）。Amazon Q Developer（IDE）は 2027-04-30 終了で Kiro へ。Ops Agent の Slack/Teams 双方向チャット（2026-09）
 - AWS 上のシステムが前提なので、Azure SRE Agent は対象外とみられる
   - https://aws.amazon.com/about-aws/whats-new/2026/05/aws-mcp-server/
