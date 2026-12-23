@@ -221,6 +221,22 @@
   - https://learn.microsoft.com/azure/sre-agent/supported-regions
   - https://support.pagerduty.com/main/changelog/sre-agent-is-generally-available
 
+### 調査：AWS 上のシステムで運用にエージェントを使う選択肢の俯瞰（2026-12-23、サブエージェントの Web 調査）
+
+- 分類案（6 分類、重複なし）
+  - A. AWS マネージドの自律調査エージェント：Ops Agent、CloudWatch investigations（Ops Agent への誘導あり。関連 API の利用料のみ。月 150 件・同時 2 件）、CloudWatch Omni
+  - B. SaaS の AI SRE：Datadog Bits AI SRE、PagerDuty Paige、Waroom、New Relic
+  - C. 汎用コーディングエージェント＋運用用 Skills・MCP（対話）：Claude Code、Kiro CLI（旧 Q Developer CLI）、Codex CLI、Copilot CLI ＋ AWS MCP Server（2026-05 GA、追加料金なし、us-east-1/eu-central-1）、Agent Toolkit for AWS（Skills＋プラグイン）、awslabs/mcp（cloudwatch、cloudtrail、aws-api など）、Ops Agent の MCP/A2A（2026-06 公開。Claude Code プラグイン、Kiro power）
+  - D. 汎用エージェントを headless で自動起動：Claude Code `-p` / Agent SDK / GitHub Actions（use_bedrock）、Codex exec、Kiro CLI headless を EventBridge → Lambda/CodeBuild で。実例はコミュニティ中心（Poirot など）。自動化には API キー推奨（サブスクの規約に注意）
+  - E. 運用特化 OSS＋自前の LLM：HolmesGPT（CNCF Sandbox、Bedrock・AWS MCP 対応、スター約 4.2 千）、OpenSRE（Tracer、スター約 1.8 万、オープンコアの可能性）、K8sGPT（EKS 向け）。Keep はアラート集約（2025-05 Elastic 買収）
+  - F. AWS 上で自作：Bedrock AgentCore＋Strands Agents（公式ブログ・サンプルあり、日本語版も）
+- 周辺：DevOps Guru は 2026-10-29 新規受付停止（移行先に Ops Agent）、SSM Incident Manager は 2025-11-07 新規受付停止（移行先は PagerDuty など）。Amazon Q Developer（IDE）は 2027-04-30 終了で Kiro へ。Ops Agent の Slack/Teams 双方向チャット（2026-09）
+- AWS 上のシステムが前提なので、Azure SRE Agent は対象外とみられる
+  - https://aws.amazon.com/about-aws/whats-new/2026/05/aws-mcp-server/
+  - https://github.com/HolmesGPT/holmesgpt
+  - https://aws.amazon.com/blogs/machine-learning/build-multi-agent-site-reliability-engineering-assistants-with-amazon-bedrock-agentcore
+  - https://docs.aws.amazon.com/devops-guru/latest/userguide/devops-guru-transition.md
+
 ### 調査：CloudWatch Omni からの Ops Agent の自動起動（2026-12-16、公式ドキュメント）
 
 - Omni の alert の作成・編集フォームに「Auto-trigger an investigation with your agent」がある。agent と severity を選び、選んだ severity で breach すると Omni が調査を始める。Omni 自身の integration（invocation role）で動き、EventBridge を経由するという記述はない
