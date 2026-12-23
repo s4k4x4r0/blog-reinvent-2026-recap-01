@@ -144,6 +144,9 @@
 - 地図 v1（ユーザー合意）：poc/04-ops-agent-alternatives/map.md。運用の範囲は日常の運用（コスト、パッチ、デプロイ）も含む。分類の原則は「ハーネスを誰が作り、どこで動かすか」（R1 クラウド事業者マネージド、R2a SaaS 監視、R2b SaaS インシデント管理、R3 汎用エージェント、R4 運用特化 OSS、R5 自作）。組み合わせのパターン、対象外とその理由は別の節。観点は 5 グループ 23 個（Ops Agent に有利な偏りを避けるため、ロックイン、カスタマイズ性、費用の上限などを追加）。調査の品質と応答時間は机上で比べられないので外す
 - 台帳：poc/04-ops-agent-alternatives/ledger.md（書き込むのはメインエージェントだけ）
 - 1 周目の調べる役（4 並行）完了：台帳 404 行（R1＋概況 82、R2 105、R3 96、R4・R5 121）。全行で 23 観点を埋めた。訂正：AWS MCP Server は東京を含む 6 リージョン追加、AWS 公式 SRE サンプルは LangGraph 製、OpenSRE は既定でサインインとホスト版モデル、New Relic Autopilot は 2026-07 GA、Paige の日本語は 2026-03 GA
+- 1 周目の疑う役（2 並行）完了：約 170 行を出典と照合。不一致・記載なし 24 件を台帳で「要訂正」とし、訂正の表を台帳の末尾に付けた。穴は R1・R2 で 46 件、R3〜R5 で 62 件
+  - 主な訂正：PagerDuty Essential は年 12,000 ドル・25 席・2.5 万イベント・5,000 AI Actions、Datadog Bits Remediation はプレビュー、PagerDuty の生成 AI は既定で有効、Codex on Bedrock は 2026-06-01 GA、AWS MCP Server の read-only モードでは API ツール（run_script）が隠れて API を呼べない、K8sGPT に承認モードなし、AWS MCP Server の東京追加は 2026-09-30
+  - 公平性：R1 はユーザーガイド全文と筆者の検証で裏づけたが、R2 は製品ページ数枚で「記載なし」が多い。記事では「未確認」と「ないと明記」を書き分ける。データの保管場所は Ops Agent の日本推論だけを強調しない（CloudWatch investigations は東京でも米国で推論）。「大阪非対応」は Agent Space を作れないだけで、東京から大阪のリソースは調べられる
 
 ### 第3回の企画（2026-12-16 検討中）
 
