@@ -147,6 +147,9 @@
 - 1 周目の疑う役（2 並行）完了：約 170 行を出典と照合。不一致・記載なし 24 件を台帳で「要訂正」とし、訂正の表を台帳の末尾に付けた。穴は R1・R2 で 46 件、R3〜R5 で 62 件
   - 主な訂正：PagerDuty Essential は年 12,000 ドル・25 席・2.5 万イベント・5,000 AI Actions、Datadog Bits Remediation はプレビュー、PagerDuty の生成 AI は既定で有効、Codex on Bedrock は 2026-06-01 GA、AWS MCP Server の read-only モードでは API ツール（run_script）が隠れて API を呼べない、K8sGPT に承認モードなし、AWS MCP Server の東京追加は 2026-09-30
   - 公平性：R1 はユーザーガイド全文と筆者の検証で裏づけたが、R2 は製品ページ数枚で「記載なし」が多い。記事では「未確認」と「ないと明記」を書き分ける。データの保管場所は Ops Agent の日本推論だけを強調しない（CloudWatch investigations は東京でも米国で推論）。「大阪非対応」は Agent Space を作れないだけで、東京から大阪のリソースは調べられる
+- 2 周目（調べ直し 2 並行＋疑う役 1）完了：176 行を追加し、1 周目の 109 行を置き換え。疑う役が 70 件を照合し、不一致・一部不一致 7 件。分類単位で未確認のマスが 4 つ（R2a 請求先、R2b 監査ログ、R2b マルチアカウント、R5 調査範囲）、製品単位で約 25 残った。2 周目に新しい発見が多かったため、範囲を絞って 3 周目（最終）を実施
+  - 2 周目の主な新発見：Ops Agent は MCP ツールを分類せずに登録すると承認なしで実行、Organizations から取り込んだアカウントでは対処計画の変更がすべて手動、Ops Agent は SOC・ISO・HIPAA の対象。Datadog の AI 委託先はすべて米国でデータ保持ゼロ、ISO 42001 に Bits AI を含む。New Relic は日本語ブログ（国内で推論）と AI 規約（米国・EU での処理に同意）が食い違う。PagerDuty の AI は既定で有効、価格改定、枠超過は購入クレジットから自動引き落とし。Codex on Bedrock は東京から Global CRIS だけ。Copilot のデータレジデンシーに日本はない。Agent Toolkit に SSM Patch Manager の skill。AWS MCP Server の read-only モードでは AWS API を呼べない。claude -p は信頼していないフォルダでもフックと MCP を実行。Copilot CLI のセッションは監査ログに入らない。Anthropic の個人プランの規約と CI 向けの案内が食い違う
+  - 1 周目の疑う役の誤り：Datadog の 1 回あたりのクレジット数は公式の料金ページにあった
 
 ### 第3回の企画（2026-12-16 検討中）
 
