@@ -21,5 +21,5 @@ articles:
     phase: posted
     wordpress_post_id: 8307
   - id: 04-ops-agent-alternatives
-    title: "AWS 上のシステム運用に AI エージェントを使う 6 つの選択肢と、AWS Ops Agent の位置づけ（仮）"
-    phase: poc_completed
+    title: "AWS上のシステム運用にAIエージェントを使う6つの選択肢と、AWS Ops Agentの位置づけ"
+    phase: draft_completed
