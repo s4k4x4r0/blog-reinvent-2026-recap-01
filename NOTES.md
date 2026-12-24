@@ -712,6 +712,8 @@
 
 - 第4回の画像（2026-12-24）：ユーザーの指示（B 案、公式サイトのスクショも可）で、4 章の各サブセクションに公式の画像を出典付きで入れた。本文で画像の内容を説明し、出典を明記（引用の要件）。4-2 Datadog 製品ページのヒーロー画像（images/datadog-bits-investigation.png）、4-3 Waroom 機能ページのランブックの画像（waroom-runbook-slack.png）、4-4 Claude Code 製品ページのヒーロー画像（claude-code.png）、4-5 HolmesGPT README のデモ GIF の最後のフレーム（holmesgpt-investigation.png、Apache-2.0）。4-6 自作は製品の画面がないので画像なし。PagerDuty の Paige のページは画像が動画やアニメーションで撮れなかった。Datadog の製品名は Bits Investigation（bits-ai-sre の URL は bits-investigation に転送）に統一
 
+- 第4回の所感（2026-12-24、ユーザー）：普段はなんとなく運用にも Claude Code を使っていて、ほかのツールも使えないか漠然と考えていたので整理できてよかった。今使っている運用ツールを使うのが親和性が高くよい。ベンダーの運用ツールに加え、普段使っているローカルのコーディングエージェントを組み合わせると柔軟性が高く、ベンダーのツールの使用料もそこまで気にせず済む
+
 ## ブログポイント
 
 ### 03-ops-agent-ec-handson
