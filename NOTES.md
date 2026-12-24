@@ -710,6 +710,8 @@
 
 - 第4回の指摘（2026-12-24、ユーザー）：4-3 の「IAM ロールで接続」はどうやって AssumeRole するのかが分からない → 「利用者のアカウントに作った IAM ロールを、ベンダーが外部 ID を付けて引き受ける（AssumeRole）」と書いた（台帳 G015、B078）。5-1 の「保守の責任」の列は、責任共有モデルを考えると提供者とは言い切れないので削った（B 案）。4 章のサブセクションに各ツールの動作イメージの画像（公式ページからの引用）を検討
 
+- 第4回の画像（2026-12-24）：ユーザーの指示（B 案、公式サイトのスクショも可）で、4 章の各サブセクションに公式の画像を出典付きで入れた。本文で画像の内容を説明し、出典を明記（引用の要件）。4-2 Datadog 製品ページのヒーロー画像（images/datadog-bits-investigation.png）、4-3 Waroom 機能ページのランブックの画像（waroom-runbook-slack.png）、4-4 Claude Code 製品ページのヒーロー画像（claude-code.png）、4-5 HolmesGPT README のデモ GIF の最後のフレーム（holmesgpt-investigation.png、Apache-2.0）。4-6 自作は製品の画面がないので画像なし。PagerDuty の Paige のページは画像が動画やアニメーションで撮れなかった。Datadog の製品名は Bits Investigation（bits-ai-sre の URL は bits-investigation に転送）に統一
+
 ## ブログポイント
 
 ### 03-ops-agent-ec-handson

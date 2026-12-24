@@ -51,7 +51,7 @@ https://www.cloudbuilders.jp/articles/8307/
 | 分類 | 開発元 | 実行環境 | 代表例 |
 |---|---|---|---|
 | クラウド事業者のマネージド | クラウド事業者 | クラウド事業者のマネージドサービス | AWS Ops Agent |
-| 監視ツールの SaaS | 監視ツールのベンダー | ベンダーの SaaS（監視データと同じ場所） | Datadog Bits AI SRE、New Relic Autopilot |
+| 監視ツールの SaaS | 監視ツールのベンダー | ベンダーの SaaS（監視データと同じ場所） | Datadog Bits Investigation、New Relic Autopilot |
 | インシデント管理の SaaS | インシデント管理ツールのベンダー | ベンダーの SaaS | PagerDuty Paige、Waroom |
 | 汎用のエージェント | エージェントの提供元（利用者が MCP サーバーや手順書を追加） | 利用者の端末や CI | Claude Code、Kiro、Codex |
 | 運用に特化した OSS | OSS のコミュニティ | 利用者の環境 | HolmesGPT、K8sGPT |
@@ -102,6 +102,12 @@ https://www.cloudbuilders.jp/articles/8307/
 
 監視ツールの SaaS は、監視 SaaS に集めたデータを、その SaaS のエージェントが調べる使い方です。
 
+次の画面は、Datadog の Bits Investigation が調査する様子です。アラートを起点に原因の仮説を木の形に広げて 1 つずつ確かめ、右下に結論を、左側に対処の手順を示しています。
+
+![Datadog の Bits Investigation の画面。原因の仮説を木の形に広げて確かめ、結論と対処の手順を示している](images/datadog-bits-investigation.png)
+
+出典：[Datadog「Bits Investigation」製品ページ](https://www.datadoghq.com/product/ai/bits-investigation/)
+
 **メリット**
 
 - 監視のアラートから、そのまま調査が始まる
@@ -117,6 +123,12 @@ https://www.cloudbuilders.jp/articles/8307/
 
 インシデント管理の SaaS は、インシデント管理ツールの中で、インシデントの起票と同時に調査を始める使い方です。
 
+次の画面は、Waroom がインシデントを検出したときに、Slack で対応の手順書（ランブック）を示す様子です。確かめる項目と実行するコマンドが、手順ごとに表示されます。
+
+![Waroom の画面の例。インシデントを検出すると、Slack にランブックの手順とコマンドを表示する](images/waroom-runbook-slack.png)
+
+出典：[Waroom「機能」ページ](https://waroom.com/features)
+
 **メリット**
 
 - 起票、連絡、調査結果の共有が 1 つの流れで進む
@@ -130,6 +142,12 @@ https://www.cloudbuilders.jp/articles/8307/
 ### 4-4. 汎用のエージェント（Claude Code、Kiro、Codex）
 
 汎用のエージェントは、Claude Code などのエージェントを、手元や CI で動かして運用に使う方法です。
+
+次の画面は、Claude Code が依頼を受けて調査する様子です。例はアプリの不具合の調査ですが、ファイルを読んで再現を試し、根本原因をまとめる流れは運用の調査でも同じです。
+
+![Claude Code の画面の例。依頼を受けてファイルを読み、再現を試し、根本原因をまとめている](images/claude-code.png)
+
+出典：[Claude「Claude Code」製品ページ](https://claude.com/product/claude-code)
 
 **メリット**
 
@@ -148,6 +166,12 @@ https://www.cloudbuilders.jp/articles/8307/
 ### 4-5. 運用に特化した OSS（HolmesGPT、K8sGPT）
 
 運用に特化した OSS は、運用向けに作られた OSS のエージェントを自分の環境で動かし、LLM を持ち込む方法です。
+
+次の画面は、HolmesGPT が Kubernetes の障害を調べる様子です。kubectl などのツールを順に呼び出して Pod の状態とログを集め、最後に原因と対処をまとめています。
+
+![HolmesGPT のデモの画面。ツールを順に呼び出して Pod の状態とログを調べ、原因と対処をまとめている](images/holmesgpt-investigation.png)
+
+出典：[HolmesGPT の GitHub リポジトリの README](https://github.com/HolmesGPT/holmesgpt)（Apache License 2.0）
 
 **メリット**
 
